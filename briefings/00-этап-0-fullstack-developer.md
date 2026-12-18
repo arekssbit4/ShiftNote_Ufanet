@@ -1,6 +1,6 @@
 # Задача 00. Этап 0 — каркас клиента: ShiftNote.Client
 
-- Исполнитель: Fullstack developer
+- Направление: разработка Windows-клиента
 - Ветка: `feature/0-client-scaffold` от свежего `main`
 - Окружение: Windows, установлены .NET SDK 8.0.428 и 10.0.404, WebView2 Runtime установлен (159.x). Целься в `net8.0-windows`.
 

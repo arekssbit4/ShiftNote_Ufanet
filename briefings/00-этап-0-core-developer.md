@@ -1,6 +1,6 @@
 # Задача 00. Этап 0 — каркас API: ShiftNote.Api + ShiftNote.Shared
 
-- Исполнитель: Core Developer
+- Направление: разработка API
 - Ветка: `feature/0-api-core` от свежего `main`
 - Окружение: установлены .NET SDK 8.0.428 и 10.0.404, WebView2 Runtime есть, MySQL Server/Workbench на машине пока не найдены (для этапа 0 не нужны). Целься в `net8.0`.
 
