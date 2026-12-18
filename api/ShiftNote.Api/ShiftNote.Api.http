@@ -1,0 +1,6 @@
+@ShiftNote.Api_HostAddress = http://localhost:5285
+
+GET {{ShiftNote.Api_HostAddress}}/health
+Accept: application/json
+
+###
