@@ -105,7 +105,10 @@
 - кнопка «Выйти»;
 - авто-выход по бездействию (например, 10 минут);
 - локальный кэш и данные WebView2 очищаются при выходе — на компьютере ничего не остаётся;
-- короткий срок жизни токена + refresh.
+- короткий срок жизни access-токена + атомарная ротация refresh;
+- ручной/автоматический выход отзывает refresh-токен на сервере; access-токен
+  без отдельного списка отзыва живёт до окончания своего короткого срока;
+- при недоступном сервере локальная сессия очищается независимо от результата отзыва.
 
 ### 3.6. Интерфейс
 
@@ -186,7 +189,7 @@
 | login | VARCHAR(64) UNIQUE | табельный / ник |
 | password_hash | VARCHAR(255) | BCrypt / Identity |
 | name | VARCHAR(128) | имя оператора |
-| created_at | DATETIME | |
+| created_at | DATETIME(6) | UTC |
 
 **notes** — заметки по звонку (адресованы владельцу)
 
@@ -200,12 +203,29 @@
 | text | TEXT | замечание |
 | tag | ENUM('avaria','oplata','nastroika','zhaloba','drugoe') | тег |
 | status | ENUM('open','done') | статус |
-| remind_at | DATETIME NULL | когда напомнить самому себе |
+| remind_at | DATETIME(6) NULL | когда напомнить самому себе, UTC |
 | cb_state | ENUM('none','pending','done','missed') | состояние перезвона |
-| created_at | DATETIME | |
-| updated_at | DATETIME | |
+| created_at | DATETIME(6) | UTC |
+| updated_at | DATETIME(6) | UTC |
 
-Индексы: `notes(owner_id, status)`, `notes(owner_id, remind_at)`, `users(login)` UNIQUE.
+**refresh_tokens** — серверные сессии обновления
+
+| Колонка | Тип | Примечание |
+|---|---|---|
+| id | BIGINT PK AUTO_INCREMENT | |
+| user_id | INT FK → users.id | владелец сессии |
+| token_hash | VARCHAR(64) UNIQUE | SHA-256; открытый токен не хранится |
+| expires_at | DATETIME(6) | срок действия, UTC |
+| created_at | DATETIME(6) | время создания, UTC |
+| revoked_at | DATETIME(6) NULL | отзыв при ротации/выходе |
+
+Индексы: `notes(owner_id, status)`, `notes(owner_id, remind_at)`, `users(login)` UNIQUE,
+`refresh_tokens(token_hash)` UNIQUE, `refresh_tokens(user_id)`.
+Ротация refresh-токена атомарна; прежний токен повторно не принимается.
+Текущая политика защиты: повторное предъявление отозванного токена при refresh
+отзывает все активные refresh-сессии пользователя, включая сессии на других ПК.
+Повторный logout идемпотентен. Все даты хранятся с микросекундной точностью в UTC.
+Фактическая схема — `db/schema.sql` и миграции; ENUM-поля без DEFAULT.
 
 Таблицы следующих этапов (shifts, templates, saved_views, поля scope/kind/shift_id/sort_order
 у notes) добавляются миграциями позже — в MVP их нет.
@@ -216,7 +236,8 @@
 |---|---|---|
 | POST | /api/auth/register | регистрация |
 | POST | /api/auth/login | вход, выдача JWT |
-| POST | /api/auth/refresh | обновление токена |
+| POST | /api/auth/refresh | обновление токена с атомарной ротацией |
+| POST | /api/auth/logout | идемпотентный отзыв refresh-токена |
 | GET | /api/notes | список с фильтрами (status, tag, q, sort) |
 | POST | /api/notes | создать заметку по звонку |
 | GET | /api/notes/{id} | заметка |
@@ -225,6 +246,9 @@
 | PATCH | /api/notes/{id}/reminder | перезвон: задать / отложить / позвонил / пропустил |
 
 Все запросы к данным фильтруются по `owner_id` из JWT — оператор не может получить чужие записи.
+Действия перезвона: `set` (передать будущее `remindAt`), `snooze` (серверное UTC now+5 мин),
+`done` и `missed`. «Отложить» не добавляет 5 минут к уже просроченному времени.
+Оболочка делает одну попытку refresh после 401; отказ обновления завершает сессию.
 
 ---
 

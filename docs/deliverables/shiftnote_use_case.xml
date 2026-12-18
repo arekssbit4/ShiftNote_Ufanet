@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxGraphModel dx="1250" dy="950" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="1200" math="0" shadow="0">
+  <root>
+    <mxCell id="0"/><mxCell id="1" parent="0"/>
+
+    <!-- Актёры -->
+    <mxCell id="guest" value="Неавторизованный&#10;пользователь" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+      <mxGeometry x="40" y="80" width="30" height="60" as="geometry"/>
+    </mxCell>
+    <mxCell id="operator" value="Оператор" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+      <mxGeometry x="40" y="420" width="30" height="60" as="geometry"/>
+    </mxCell>
+
+    <!-- Обобщение (Оператор — специализация Неавторизованного пользователя) -->
+    <mxCell id="gen_operator_guest" style="endArrow=block;endSize=16;endFill=0;html=1;rounded=0;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="operator" target="guest">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points"><mxPoint x="20" y="450"/><mxPoint x="20" y="110"/></Array>
+      </mxGeometry>
+    </mxCell>
+
+    <!-- Варианты использования: гость -->
+    <mxCell id="uc_register" value="Зарегистрироваться" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="260" y="50" width="180" height="50" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc_login" value="Войти в систему" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="260" y="130" width="180" height="50" as="geometry"/>
+    </mxCell>
+
+    <!-- Варианты использования: оператор -->
+    <mxCell id="uc_view_list" value="Просмотреть список заметок" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="600" y="180" width="200" height="50" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc_search_filter" value="Искать и фильтровать заметки" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="600" y="250" width="200" height="50" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc_create_note" value="Создать заметку по звонку" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="600" y="320" width="200" height="50" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc_edit_note" value="Редактировать заметку" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="600" y="390" width="200" height="50" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc_delete_note" value="Удалить заметку" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="600" y="460" width="200" height="50" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc_mark_done" value="Отметить заметку решённой" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="600" y="530" width="200" height="50" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc_set_reminder" value="Настроить перезвон" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="600" y="600" width="200" height="50" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc_notify_reminder" value="Получить уведомление о перезвоне" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="600" y="670" width="220" height="50" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc_reminder_action" value="Обработать перезвон" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="600" y="740" width="200" height="50" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc_logout" value="Выйти из системы" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="600" y="810" width="180" height="50" as="geometry"/>
+    </mxCell>
+
+    <!-- Подчинённые варианты использования (include / extend) -->
+    <mxCell id="uc_show_overdue" value="Подсветить просроченные перезвоны" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="920" y="180" width="210" height="50" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc_filter_status" value="Применить фильтр по статусу и тегу" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="920" y="250" width="210" height="50" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc_fill_note" value="Заполнить карточку заметки" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="920" y="320" width="200" height="50" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc_quick_reminder" value="Выбрать быстрый интервал (+5/+15/+30 мин, +1 ч)" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="920" y="600" width="220" height="50" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc_exact_reminder" value="Указать дату и время перезвона" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="920" y="670" width="210" height="50" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc_mark_called" value="Отметить «позвонил»" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="920" y="740" width="180" height="50" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc_defer" value="Отложить перезвон на 5 минут" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="920" y="800" width="200" height="50" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc_mark_missed" value="Отметить «пропустил»" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="920" y="860" width="180" height="50" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc_auto_logout" value="Авто-выход по бездействию" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="920" y="920" width="210" height="50" as="geometry"/>
+    </mxCell>
+
+    <!-- Ассоциации актёр — вариант использования -->
+    <mxCell id="a_register" style="endArrow=none;html=1;" edge="1" parent="1" source="guest" target="uc_register">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="a_login" style="endArrow=none;html=1;" edge="1" parent="1" source="guest" target="uc_login">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="a_view_list" style="endArrow=none;html=1;" edge="1" parent="1" source="operator" target="uc_view_list">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="a_search_filter" style="endArrow=none;html=1;" edge="1" parent="1" source="operator" target="uc_search_filter">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="a_create_note" style="endArrow=none;html=1;" edge="1" parent="1" source="operator" target="uc_create_note">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="a_edit_note" style="endArrow=none;html=1;" edge="1" parent="1" source="operator" target="uc_edit_note">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="a_delete_note" style="endArrow=none;html=1;" edge="1" parent="1" source="operator" target="uc_delete_note">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="a_mark_done" style="endArrow=none;html=1;" edge="1" parent="1" source="operator" target="uc_mark_done">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="a_set_reminder" style="endArrow=none;html=1;" edge="1" parent="1" source="operator" target="uc_set_reminder">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="a_notify_reminder" style="endArrow=none;html=1;" edge="1" parent="1" source="operator" target="uc_notify_reminder">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="a_reminder_action" style="endArrow=none;html=1;" edge="1" parent="1" source="operator" target="uc_reminder_action">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="a_logout" style="endArrow=none;html=1;" edge="1" parent="1" source="operator" target="uc_logout">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+
+    <!-- Include: стрелка от базового варианта к включаемому (base -> included) -->
+    <mxCell id="inc_overdue" value="&lt;&lt;include&gt;&gt;" style="dashed=1;endArrow=open;endSize=12;html=1;rounded=0;fontSize=11;" edge="1" parent="1" source="uc_view_list" target="uc_show_overdue">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="inc_filter" value="&lt;&lt;include&gt;&gt;" style="dashed=1;endArrow=open;endSize=12;html=1;rounded=0;fontSize=11;" edge="1" parent="1" source="uc_search_filter" target="uc_filter_status">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="inc_create_fill" value="&lt;&lt;include&gt;&gt;" style="dashed=1;endArrow=open;endSize=12;html=1;rounded=0;fontSize=11;" edge="1" parent="1" source="uc_create_note" target="uc_fill_note">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="inc_edit_fill" value="&lt;&lt;include&gt;&gt;" style="dashed=1;endArrow=open;endSize=12;html=1;rounded=0;fontSize=11;" edge="1" parent="1" source="uc_edit_note" target="uc_fill_note">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+
+    <!-- Extend: стрелка от расширяющего варианта к базовому (extension -> base) -->
+    <mxCell id="ext_quick_reminder" value="&lt;&lt;extend&gt;&gt;" style="dashed=1;endArrow=open;endSize=12;html=1;rounded=0;fontSize=11;" edge="1" parent="1" source="uc_quick_reminder" target="uc_set_reminder">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="ext_exact_reminder" value="&lt;&lt;extend&gt;&gt;" style="dashed=1;endArrow=open;endSize=12;html=1;rounded=0;fontSize=11;" edge="1" parent="1" source="uc_exact_reminder" target="uc_set_reminder">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="ext_mark_called" value="&lt;&lt;extend&gt;&gt;" style="dashed=1;endArrow=open;endSize=12;html=1;rounded=0;fontSize=11;" edge="1" parent="1" source="uc_mark_called" target="uc_reminder_action">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="ext_defer" value="&lt;&lt;extend&gt;&gt;" style="dashed=1;endArrow=open;endSize=12;html=1;rounded=0;fontSize=11;" edge="1" parent="1" source="uc_defer" target="uc_reminder_action">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="ext_mark_missed" value="&lt;&lt;extend&gt;&gt;" style="dashed=1;endArrow=open;endSize=12;html=1;rounded=0;fontSize=11;" edge="1" parent="1" source="uc_mark_missed" target="uc_reminder_action">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="ext_auto_logout" value="&lt;&lt;extend&gt;&gt;" style="dashed=1;endArrow=open;endSize=12;html=1;rounded=0;fontSize=11;" edge="1" parent="1" source="uc_auto_logout" target="uc_logout">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+
+  </root>
+</mxGraphModel>
