@@ -21,4 +21,20 @@
 - запуск API и запрос `GET /health` возвращают 200 (вывод приложить в «Результат»).
 
 ## Результат
-(исполнитель дописывает: что сделано, как проверено, ветка/коммит)
+
+- Сделано:
+  - `api\ShiftNote.sln` (обычный `.sln`) с проектами `ShiftNote.Api` (ASP.NET Core Web API, `net8.0`) и `ShiftNote.Shared` (classlib, `net8.0`); `ShiftNote.Api` ссылается на `ShiftNote.Shared`.
+  - `Program.cs` минимальный: `GET /health` → `200`, тело `{"status":"ok"}`. Адрес из `Properties\launchSettings.json` — `http://localhost:5285`, браузер при старте не открывается. Шаблонный `weatherforecast` и пакеты Swagger/OpenAPI убраны.
+  - `ShiftNote.Api.http` переведён на `/health`. Шаблонный `appsettings.Development.json` удалён (он в `.gitignore`, в репозиторий не попал).
+  - Заглушки README компонентов: `readme\api.md`, `readme\client.md`, `readme\db.md`, `readme\tests.md`. Пустые `.gitkeep` из `api\` и `readme\` удалены.
+  - `.gitignore` не менялся: `bin/`, `obj/`, `.vs/`, `*.user`, `*.suo`, `*.env` и `appsettings.Development.json` там уже есть.
+- Проверено:
+  - `dotnet build api\ShiftNote.sln` → `Сборка успешно завершена. Предупреждений: 0, Ошибок: 0`.
+  - Запуск `dotnet run --project api\ShiftNote.Api --no-build --launch-profile http` и `curl -i http://localhost:5285/health`:
+    ```
+    HTTP/1.1 200 OK
+    Content-Type: application/json; charset=utf-8
+
+    {"status":"ok"}
+    ```
+- Ветка: `feature/0-api-core`, запушена в `origin`. Коммиты: `7b26167` (api: каркас ShiftNote.Api и ShiftNote.Shared с эндпоинтом /health), `4388aa3` (docs: заглушки readme компонентов api, client, db, tests).
