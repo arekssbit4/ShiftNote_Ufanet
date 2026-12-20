@@ -1,0 +1,3 @@
+ControlType.Edit name="№ заявки" id="nf-ticket" rect=919,489,734x53 offscreen=False value="Заявка № 3"
+ControlType.ComboBox name="Тег" id="nf-tag" rect=919,588,604x54 offscreen=False value="Настройка"
+ControlType.Edit name="Текст заметки" id="nf-text" rect=919,688,734x129 offscreen=False value="Настроить переадресацию на добавочный 204."

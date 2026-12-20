@@ -7,3 +7,11 @@ appsettings.Development.json
 *.env
 .worktrees/
 /docs/format/
+# Локальные дампы БД (не в репозиторий)
+backups/
+# Внешние справочные материалы (RoboCode) — не публикуются
+docs/reference/
+# Сырое локальное evidence-сырьё прогонов (скриншоты/логи), не часть продукта
+tests/native-evidence/
+__pycache__/
+*.pyc

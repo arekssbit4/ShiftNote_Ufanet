@@ -1,0 +1,95 @@
+{
+  "product": "ShiftNote",
+  "dateUtc": "2026-12-19",
+  "contractVersion": "v0.2",
+  "status": "кандидат v0.2, ожидает заморозки снимка и приёмки Test Auditor/Strict Reviewer",
+  "scope": "Integrated v0.2 working tree on branch docs/integrated-plan-drafts (uncommitted); all P1-1..P1-3 and P2-1..P2-4 code items closed in Core zone, live native evidence in progress",
+  "repeatedRuns": [
+    {
+      "suite": "API build",
+      "project": "api/ShiftNote.sln",
+      "commandOptions": "dotnet build api/ShiftNote.sln",
+      "snapshot": "Root working tree 2026-12-19 ~10:00",
+      "result": "0 errors, 0 warnings",
+      "limit": "Lead run; Core re-runs ~10:01 and ~10:04 blocked by live API .NET Host processes PID 7864 (ShiftNote.Api.dll) and PID 11704 (ShiftNote.Shared.dll) locking bin\\Debug\\net8.0 dlls (MSB3027/MSB3021)"
+    },
+    {
+      "suite": "API unit, pipeline, domain and MySQL integration tests",
+      "project": "tests/api/ShiftNote.Api.Tests.csproj",
+      "commandOptions": "dotnet test ... (--no-build for Core repeat)",
+      "snapshot": "Root working tree 2026-12-19 ~10:00",
+      "passed": 190,
+      "failed": 0,
+      "skipped": 0,
+      "database": "shiftnote_test (SHIFTNOTE_TEST_CONNECTION)",
+      "limit": "Without SHIFTNOTE_TEST_CONNECTION: 173 passed, 0 failed, 17 skipped (integration tests report SKIP); Core repeated 190/190 with --no-build"
+    },
+    {
+      "suite": "Client UI, session and planner tests",
+      "project": "tests/client/ShiftNote.Client.Tests.csproj",
+      "snapshot": "Root working tree 2026-12-19",
+      "passed": 108,
+      "failed": 0,
+      "skipped": 0,
+      "limit": "Lead run; not repeated by Core in this task"
+    },
+    {
+      "suite": "Host session, autostart, window policy, HTTP and idle tests",
+      "project": "tests/host/ShiftNote.Host.Tests/ShiftNote.Host.Tests.csproj",
+      "snapshot": "Root working tree 2026-12-19",
+      "passed": 111,
+      "failed": 0,
+      "skipped": 0,
+      "limit": "Lead run; not repeated by Core in this task; covers P1-1 ReminderWindowPolicyTests and P1-2 AutostartCommandBuilderTests/AppSettingsStoreTests"
+    }
+  ],
+  "migrationEvidence": {
+    "scratchDatabase": "shiftnote_migtest_core (contains 'test', created and dropped in the same run)",
+    "dateUtc": "2026-12-19T05:00:08Z..05:00:54Z",
+    "up": "InitialCreate applied, fictional v0.1 data seeded (3 users, 6 notes: string ticket_no, phone/subscriber_name, ENUM tags), ContractV02 applied: owner1 numbers 1..4 by created_at,id, owner2 1..2, next_ticket_no 5/3/1 (owner without notes 1), phone/subscriber_name dropped, ticket_no int, tag varchar(64), user_tags created, ux_notes_owner_ticket/ux_user_tags_owner_name unique, non-system tags 0",
+    "down": "dotnet ef database update 20261218163151_InitialCreate executed: user_tags dropped, ticket_no varchar(32), tag enum restored, non-system tag replaced with drugoe, phone/subscriber_name added empty",
+    "evidenceFile": "tests/native-evidence/v02/migration-contractv02.txt",
+    "limit": "Live shiftnote DB was not modified; only its __EFMigrationsHistory was read (both migrations present)"
+  },
+  "closedDefects": {
+    "P1-1": "NativeNotifications raises window only when visible and not minimized (ReminderWindowPolicy.cs:11, NativeNotifications.cs:42); tests/host ReminderWindowPolicyTests",
+    "P1-2": "AppSettingsStore surfaces autostart errors, syncs registry on startup, uses apphost path (AutostartCommandBuilder); tests/host",
+    "P1-3": "ContractV02 Up/Down proven on v0.1 copy with SQL before/after (see migrationEvidence)",
+    "P2-1": "RemindAt normalized to whole seconds and compared per second (NoteRules.cs:19-23,59,98,177); tests/api Snoozed_overdue_note_can_be_saved_with_same_time_in_seconds",
+    "P2-2": "NoteFormPolicy handles pending and missed reminders on edit; tests/client NoteFormPolicyTests",
+    "P2-3": "UI reads problem+json errors.label/errors.color via ApiProblem; tests/client ApiProblemTests and tests/host HttpJsonProblemTests",
+    "P2-4": "Core zone docs updated: docs/full-plan.md section 16, readme/api.md, readme/db.md, tests/session-handoff.json, tests/integration-status.json"
+  },
+  "nativeEvidence": {
+    "path": "tests/native-evidence/v02/",
+    "captured": [
+      "01-hidden-tray-*: app hidden in tray after close and at reminder",
+      "04-autostart-*: HKCU Run value ShiftNote written and removed from built exe",
+      "05-settings-idle-5min-saved.png: idle logout 5 min saved",
+      "07-search-rapid-input.*: rapid search works",
+      "api-run.log: live API smoke on local DB",
+      "_toast-probe-*.png: toast probes"
+    ],
+    "notYetCaptured": [
+      "Audible notify.wav sound during reminder",
+      "System toast click raising the window while hidden/minimized",
+      "Actual idle auto-logout for 5/10/15/30 min with WebView cleanup and refresh revoke",
+      "Autostart after real Windows sign-in",
+      "Toast under Do Not Disturb / focus"
+    ]
+  },
+  "remainingRisks": [
+    "Snapshot is not frozen yet; acceptance requires fixed git state and file hashes/timestamps",
+    "Live native behavior (sound, toast click, topmost, idle auto-logout) still needs evidence in tests/native-evidence/v02",
+    "Toast delivery depends on Windows Do Not Disturb/focus settings (platform limitation of ShowBalloonTip)",
+    "Live shiftnote DB data after ContractV02 was not re-verified; only migration history read",
+    "Existing Git history still contains older internal references; no history rewrite was performed"
+  ],
+  "nextAcceptanceRequirements": [
+    "Freeze the v0.2 working tree snapshot",
+    "Update tests/v02-acceptance.json with actual numbers and evidence (Test Auditor)",
+    "Complete live native evidence for sound, toast click/window raise, idle auto-logout and autostart",
+    "Re-run dotnet build api/ShiftNote.sln when live API processes (PID 7864/11704) release the dlls",
+    "Independent approval by Strict Reviewer on the frozen snapshot"
+  ]
+}

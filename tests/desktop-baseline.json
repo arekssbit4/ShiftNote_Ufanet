@@ -1,0 +1,50 @@
+{
+  "product": "ShiftNote",
+  "recordedAtUtc": "2026-12-18T17:49:44Z",
+  "snapshot": "Integrated working tree; Debug client rebuilt after search binding change; pending fixes not integrated",
+  "environment": {
+    "api": "http://localhost:5285",
+    "client": "client/Host/bin/Debug/net8.0-windows/ShiftNote.Client.exe",
+    "database": "Local MySQL; fictional test operator and subscriber only",
+    "input": "Real Windows mouse and keyboard input",
+    "observedWindowSizes": ["1026x672", "1173x768"]
+  },
+  "build": { "command": "dotnet build client/ShiftNote.Client.sln -v minimal", "errors": 0, "warnings": 0 },
+  "passed": [
+    { "case": "API health", "result": "GET /health returned HTTP 200 with status ok" },
+    { "case": "Login", "result": "Fictional local test operator authenticated using keyboard input and mouse submission" },
+    { "case": "Empty note validation", "result": "Submission displayed required ticket, subscriber, phone and text validation messages" },
+    { "case": "Create note", "result": "UI-TEST-001 saved with fictional subscriber and multiline Cyrillic text; All 1, Open 1, Callbacks 1", "evidence": "native-evidence/note-created.png" },
+    { "case": "Due callback", "result": "Countdown transitioned to overdue and callback popup appeared", "evidence": "native-evidence/reminder-due.png" },
+    { "case": "Snooze", "result": "Mouse action dismissed popup, advanced callback by five minutes and returned overdue count to zero", "evidence": "native-evidence/reminder-snoozed.png" },
+    { "case": "Logout visual state", "result": "Journal and operator header removed; login and password fields empty", "evidence": "native-evidence/logout-empty-fields.png", "limit": "Does not establish native profile or localStorage cleanup" },
+    { "case": "Application restart and persistence", "result": "After closing, rebuilding, relaunching and logging in, UI-TEST-001 and its Cyrillic text remained" },
+    { "case": "Repeated callback after snooze", "result": "Snoozed note appeared overdue with callback popup after relaunch" },
+    { "case": "Called action", "result": "Mouse action Позвонил dismissed popup; note displayed Перезвон: позвонил; Callbacks 0, Overdue 0, Open 1", "evidence": "native-evidence/reminder-done.png" }
+  ],
+  "inconclusive": [
+    {
+      "case": "Rapid search input",
+      "observedBeforeChange": "UI-TEST-001 became UI-T-001; Cyrillic unmatched string also lost characters",
+      "evidenceBeforeChange": "native-evidence/search-fast-input-failed.png",
+      "sourceChange": "MainScreen.razor search input changed from manual value/oninput to bind oninput with bind after",
+      "retest": "One activated retry retained exact UI-TEST-001 and matching note; other retries lost focus and characters; a later click failed because the target was covered by another window",
+      "result": "Not accepted. Repeat under exclusive desktop input before attributing loss to application or declaring the change fixed"
+    }
+  ],
+  "notVerified": [
+    "Pending client session epoch and late-response fixes",
+    "Logout localStorage and native profile cleanup",
+    "Ten-minute idle expiration",
+    "Audible notification sound",
+    "Topmost behavior against other applications",
+    "Missed callback action",
+    "Edit, resolve, reopen, tag and sort workflows",
+    "Delete final confirmation; no deletion performed through the app interface",
+    "Server unavailable and retry workflows",
+    "Release package launch",
+    "MySQL durable relocation and reboot startup",
+    "Final independent review",
+    "Full product acceptance"
+  ]
+}

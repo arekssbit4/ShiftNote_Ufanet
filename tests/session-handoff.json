@@ -1,0 +1,79 @@
+{
+  "product": "ShiftNote",
+  "dateUtc": "2026-12-19",
+  "snapshotLocalTime": "2026-12-19 ~10:00 (+05:00)",
+  "contractVersion": "v0.2",
+  "status": "кандидат v0.2, ожидает заморозки снимка и приёмки Test Auditor/Strict Reviewer",
+  "verified": {
+    "apiBuild": "0 errors, 0 warnings (lead run 2026-12-19 ~10:00); Core re-runs ~10:01 and ~10:04 blocked by live API .NET Host processes PID 7864 (ShiftNote.Api.dll) and PID 11704 (ShiftNote.Shared.dll) locking bin\\Debug\\net8.0 dlls (MSB3027/MSB3021), not killed",
+    "apiTestsWithMySql": "190 passed, 0 failed, 0 skipped on real shiftnote_test (SHIFTNOTE_TEST_CONNECTION); repeated by Core with --no-build: 190/190",
+    "apiTestsWithoutMySql": "173 passed, 0 failed, 17 skipped (integration tests report SKIP)",
+    "clientTests": "108 passed, 0 failed, 0 skipped (lead run 2026-12-19)",
+    "hostTests": "111 passed, 0 failed, 0 skipped (lead run 2026-12-19); covers P1-1 window-raise policy, P1-2 autostart command/sync, HTTP problem details, session races, idle tracker",
+    "contractV02Migration": "P1-3 proven by Core on scratch DB shiftnote_migtest_core: InitialCreate applied, fictional v0.1 seed (3 users, 6 notes with string ticket_no, phone/subscriber_name, ENUM tags), ContractV02 applied: tickets 1..N per owner by created_at,id (owner1 id1..4 -> 1..4; owner2 id5,id6 -> 1,2), next_ticket_no 5/3/1, phone/subscriber_name dropped, ticket_no int, tag varchar(64), user_tags created, ux_notes_owner_ticket and ux_user_tags_owner_name unique, non-system tags 0; Down executed: user_tags dropped, ENUM restored, non-system tag -> drugoe, phone/subscriber_name empty, ticket_no varchar(32); scratch DB dropped, live shiftnote untouched; evidence tests/native-evidence/v02/migration-contractv02.txt",
+    "apiSmoke": "tests/native-evidence/v02/api-run.log: /health, auth register/login/logout, notes POST/GET, tags GET, reminder PATCH answered 200/201/204"
+  },
+  "P1P2Status": {
+    "P1-1": "closed in code (client/Host/ReminderWindowPolicy.cs:11, NativeNotifications.cs:42) and tests/host ReminderWindowPolicyTests; live click/sound not yet evidenced",
+    "P1-2": "closed in code (AppSettingsStore.cs:90,100,122-140, AutostartCommandBuilder) and tests/host AppSettingsStoreTests/AutostartCommandBuilderTests",
+    "P1-3": "closed with Up/Down run and SQL evidence on v0.1 copy (migration-contractv02.txt)",
+    "P2-1": "closed in code (NoteRules.TruncateToSeconds, NoteRules.cs:19-23,59,98,177) and tests/api Snoozed_overdue_note_can_be_saved_with_same_time_in_seconds",
+    "P2-2": "closed in client/UI NoteFormPolicy.cs + tests/client NoteFormPolicyTests",
+    "P2-3": "closed in client/UI ApiProblem.cs + tests/client ApiProblemTests and tests/host HttpJsonProblemTests",
+    "P2-4": "closed for Core zone: docs/full-plan.md section 16, readme/api.md, readme/db.md, tests/session-handoff.json, tests/integration-status.json (tests/v02-acceptance.json is updated by Test Auditor)"
+  },
+  "nativeEvidence": {
+    "path": "tests/native-evidence/v02/",
+    "captured": [
+      "01-hidden-tray-after-X.txt / 01-hidden-tray-at-reminder.txt / 01-hidden-tray-reminder-desktop.png: app hidden in tray after close and at reminder time",
+      "04-autostart-enabled-regquery.txt / 04-autostart-disabled-regquery.txt / screenshots: ShiftNote value in HKCU Run written and removed from built exe",
+      "05-settings-idle-5min-saved.png: idle auto-logout 5 min saved in settings dialog",
+      "07-search-rapid-input.json / .png: rapid search queries return expected cards",
+      "api-run.log: live API smoke",
+      "_toast-probe-*.png: toast probes"
+    ],
+    "notYetCaptured": [
+      "Audible notify.wav sound during reminder",
+      "System toast click raising the main window while hidden in tray/minimized",
+      "Idle auto-logout actually firing for 5/10/15/30 min with WebView cleanup and refresh revoke",
+      "Autostart after real Windows sign-in/reboot",
+      "Toast behavior under Do Not Disturb / focus"
+    ]
+  },
+  "remaining": [
+    "Freeze the v0.2 snapshot (git status, file hashes/timestamps)",
+    "Update tests/v02-acceptance.json with actual numbers and evidence (Test Auditor)",
+    "Independent acceptance by Strict Reviewer on the frozen snapshot",
+    "Complete live native evidence in tests/native-evidence/v02 (sound, toast click/window raise, idle auto-logout, autostart after sign-in)",
+    "Re-run dotnet build api/ShiftNote.sln after live API processes (PID 7864/11704) release bin\\Debug\\net8.0 dlls",
+    "Re-verify live shiftnote DB data after ContractV02 (migration history already shows both migrations applied)"
+  ],
+  "integrationState": {
+    "newCodeCommitsOrPushes": false,
+    "sourcePersistence": "Root working tree changes remain on disk, uncommitted",
+    "trashDatabaseDrop": "shiftnote_migtest_core dropped after P1-3 run",
+    "liveDatabaseTouched": false
+  },
+  "submittedImplementationLocations": {
+    "apiAndDatabaseScripts": ".worktrees/core",
+    "windowsHost": ".worktrees/host",
+    "ui": ".worktrees/ui",
+    "independentAuditTests": ".worktrees/audit",
+    "baselineReview": ".worktrees/review",
+    "architectureDocumentation": ".worktrees/docs-a",
+    "operationDocumentation": ".worktrees/docs-b",
+    "releasePackagingCheck": ".worktrees/simple"
+  },
+  "criticalPreservation": [
+    "Do not remove the original database runtime at .worktrees/core/bin/mysql/data",
+    "Keep local credentials and JWT keys outside version control; do not print them",
+    "Do not overwrite the sanitized root plan with an older member copy",
+    "Do not publish internal formatting or audit metadata without sanitization"
+  ],
+  "gitPublication": {
+    "publishedDocsBranch": "docs/integrated-plan-drafts",
+    "lastPublishedCommit": "81355eb",
+    "currentPublishedDocs": "Earlier partial draft set; v0.2 code and docs remain uncommitted in the working tree",
+    "history": "Older internal references remain in prior commits; history was not rewritten"
+  }
+}

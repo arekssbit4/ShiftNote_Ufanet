@@ -1,0 +1,7 @@
+{
+  "soundEnabled": true,
+  "windowsToastEnabled": true,
+  "autostartEnabled": false,
+  "minimizeToTray": true,
+  "idleLogoutMinutes": 10
+}

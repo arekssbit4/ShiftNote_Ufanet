@@ -1,0 +1,164 @@
+{
+  "audit": "Test Auditor — independent v0.2 acceptance checklist (client contract/unit suite tests/client + cross-check of API/host suites)",
+  "date_utc": "2026-12-19",
+  "snapshot": "D:\\ShiftNote working tree, wave v0.2 (uncommitted). api/, client/, db/, tests/api, tests/host were edited in parallel by Core Developer, Fullstack developer and UI/Integration Developer while this audit ran; all counts below are a snapshot at audit time (client sln builds clean: 0 warnings, 0 errors).",
+  "verdict": "NOT FULLY ACCEPTED YET — offline client suites are green (tests/client 87/87, four consecutive runs, 0 failed, 0 skipped; tests/host 67/67 re-run; tests/api 168 passed / 16 MySQL skipped), but (1) all MySQL integration tests are skipped because SHIFTNOTE_TEST_CONNECTION is not set, and (2) native Windows behavior (audible chime, Windows toast outside the window and from tray, toast-click focus, tray menu, autostart registry write, idle auto-logout in a live window, WebView2 UI rendering) is NOT verified live.",
+  "commands": [
+    {
+      "command": "dotnet build client/ShiftNote.Client.sln",
+      "result": "Build succeeded, 0 warnings, 0 errors"
+    },
+    {
+      "command": "dotnet test tests/client/ShiftNote.Client.Tests.csproj",
+      "result": "Passed: 87, Failed: 0, Skipped: 0, Total: 87. Three additional runs with --no-build: 87/87, 87/87, 87/87 (no flakiness observed)"
+    },
+    {
+      "command": "dotnet test tests/host/ShiftNote.Host.Tests/ShiftNote.Host.Tests.csproj",
+      "result": "Passed: 67, Failed: 0, Skipped: 0, Total: 67 (Fullstack's suite, re-run by auditor)"
+    },
+    {
+      "command": "dotnet test tests/api/ShiftNote.Api.Tests.csproj",
+      "result": "Passed: 168, Failed: 0, Skipped: 16, Total: 184 (all 16 skipped are MySQL integration tests)"
+    }
+  ],
+  "test_counts": {
+    "tests/client/ShiftNote.Client.Tests.csproj": {
+      "total": 87,
+      "passed": 87,
+      "failed": 0,
+      "skipped": 0,
+      "repeat_runs_passed": 3,
+      "breakdown": {
+        "AppSettingsStoreTests": 24,
+        "NoteFormatTests": 16,
+        "StaticContractTests": 13,
+        "ReminderPlannerTests": 11,
+        "ClientApiV02Tests": 10,
+        "ClientSessionRaceTests": 9,
+        "ClientSessionCleanupTests": 4
+      },
+      "harness": "xUnit, net8.0-windows, ProjectReference to client/Host/ShiftNote.Client.csproj. HTTP is scripted (ScriptedHandler, no network), no real window/WebView2/audio/registry/%APPDATA% touched. Theory cases counted individually."
+    },
+    "tests/host/ShiftNote.Host.Tests (re-run by auditor)": { "passed": 67, "failed": 0, "skipped": 0 },
+    "tests/api/ShiftNote.Api.Tests (re-run by auditor)": { "passed": 168, "failed": 0, "skipped": 16 },
+    "note": "skipped is NOT passed"
+  },
+  "files_added_in_this_audit": [
+    "tests/client/ShiftNote.Client.Tests.csproj",
+    "tests/client/Fakes.cs",
+    "tests/client/NoteFormatTests.cs",
+    "tests/client/ReminderPlannerTests.cs",
+    "tests/client/ClientSessionCleanupTests.cs",
+    "tests/client/ClientSessionRaceTests.cs",
+    "tests/client/ClientApiV02Tests.cs",
+    "tests/client/AppSettingsStoreTests.cs",
+    "tests/client/StaticContractTests.cs",
+    "tests/v02-acceptance.json"
+  ],
+  "scenarios": [
+    {
+      "id": "V02-AUTO-TICKET",
+      "expect": "Новая заявка получает TicketNo 1, 2, 3… автоматически; нумерация у каждого оператора своя; клиент не вводит и не отправляет номер вручную; старые номера не переиспользуются.",
+      "evidence": "CLIENT (PASS): NoteFormatTests.TicketLabel_formats_ticket_number_invariantly (1, 42, 1234 under ru-RU culture -> «Заявка № 1234»); ClientApiV02Tests.GetNotesAsync_parses_v02_dto_with_int_ticket_no_and_utc_remind_at (ticketNo int on the wire); StaticContractTests.NoteWriteRequest_has_only_text_tag_remind_at (no TicketNo in write request); StaticContractTests.NoteForm_v02_has_no_subscriber_phone_or_status_and_creates_custom_tags (read-only disabled field + «№ заявки присваивается автоматически», edit title uses TicketLabel(Existing.TicketNo)); ReminderPlannerTests.Native_notification_carries_ticket_number_and_snippet_without_subscriber («Заявка № 7 · …»). SERVER: api/ShiftNote.Api/Endpoints/NotesEndpoints.cs:53-64 atomic users.next_ticket_no increment inside a transaction; NoteRulesTests (ApplyWrite keeps ticket, PASS). MYSQL: MySqlIntegrationTests.Ticket_numbers_are_auto_incremented_per_owner_and_never_reused and Concurrent_note_creates_get_distinct_ticket_numbers — SKIPPED (no SHIFTNOTE_TEST_CONNECTION).",
+      "status": "partial_offline_blocked_mysql"
+    },
+    {
+      "id": "V02-NO-SUBSCRIBER",
+      "expect": "В форме, карточках, попапе и DTO нет имени абонента и телефона; статус убран из формы создания; NoteWriteRequest = (Text, Tag, RemindAt); NoteDto.TicketNo — int.",
+      "evidence": "CLIENT (PASS): StaticContractTests.NoteDto_v02_has_int_ticket_no_and_no_subscriber_fields (exact 10 properties, no SubscriberName/Phone); StaticContractTests.NoteWriteRequest_has_only_text_tag_remind_at (exact Text/Tag/RemindAt); StaticContractTests.NoteForm_v02… (no «Имя абонента», «Телефон», SubscriberName, Phone, nf-status); StaticContractTests.MainScreen_v02… (same absence in cards/popup/delete confirm); ClientApiV02Tests.SaveNoteAsync_v02_payload_contains_only_text_tag_and_remindAt (POST and PUT bodies contain exactly remindAt, tag, text). SERVER (PASS): JwtAndValidationPipelineTests.Notes_create_validation_rejects_bad_payload_before_database; db/schema.sql notes table has ticket_no INT NOT NULL, no subscriber_name/phone (static check only, migration not applied to a DB in this audit).",
+      "status": "verified_offline"
+    },
+    {
+      "id": "V02-TAGS",
+      "expect": "Теги: системные + свои. GET /api/tags возвращает оба вида; POST /api/tags создаёт свой тег (201 с TagDto; повтор имени -> 400). Форма: селект тега с цветной точкой и «+ Свой тег». Сайдбар: фильтр тегов строится из GET /api/tags, клик фильтрует по своему тегу, счётчики по _allNotes.",
+      "evidence": "CLIENT (PASS): ClientApiV02Tests.GetTagsAsync_uses_get_api_tags_with_bearer_and_parses_system_and_custom_tags; CreateTagAsync_posts_label_and_color_and_accepts_201_created; CreateTagAsync_duplicate_name_400_throws_api_exception_with_server_message; CreateTagAsync_null_request_is_rejected_locally; NoteFormatTests.TagHelpers_resolve_label_and_color_from_loaded_tags and TagHelpers_fall_back_to_raw_key_and_gray_color; StaticContractTests.NoteForm_v02… («+ Свой тег», GetTagsAsync, CreateTagAsync, new TagCreateRequest); StaticContractTests.MainScreen_v02… («Фильтр по тегу», ToggleTagAsync(tag.Key), Tag: _tag, CountTag(tag.Key)); StylesDialog/NoteForm source inspected: MainScreen.razor:70-96, NoteForm.razor:31-68. SERVER (PASS): NoteRulesTests.ValidateWrite_accepts_owner_custom_tag…, Resolve_returns_null_for_foreign_or_unknown_tag; JwtAndValidationPipelineTests.Tags_create_validation_rejects_bad_label_and_color_before_database. MYSQL: MySqlIntegrationTests.Tags_create_list_and_validate_custom_tags, Tags_are_isolated_between_owners — SKIPPED.",
+      "status": "partial_offline_blocked_mysql"
+    },
+    {
+      "id": "V02-STATUS",
+      "expect": "«Решена/Открыть» в карточке вызывает PATCH /api/notes/{id}/status с {status: open|done}; done очищает перезвон (RemindAt=null, CbState=none); форма создания статус не задаёт.",
+      "evidence": "CLIENT (PASS): ClientApiV02Tests.UpdateStatusAsync_sends_patch_with_normalized_status_and_returns_updated_note (method PATCH, path /api/notes/5/status, body has single property status=done, « Done » normalized; parses response with RemindAt=null, CbState=none); UpdateStatusAsync_reopen_sends_open; UpdateStatusAsync_rejects_invalid_input_locally_without_http (closed/empty/blank/null -> ArgumentException, null request -> ArgumentNullException, id<=0 -> ArgumentOutOfRangeException, zero HTTP calls); StaticContractTests.MainScreen_v02… (UpdateStatusAsync(note.Id, new NoteStatusRequest(nextStatus))). SERVER (PASS, unit/pipeline): NoteRulesTests.ApplyStatus_done_clears_reminder_and_open_keeps_it_cleared; ApplyStatus_open_on_open_note_keeps_active_reminder; ValidateStatus_*; JwtAndValidationPipelineTests.Status_patch_validation_rejects_unknown_status_before_database; Status_patch_with_null_body_returns_400_body_error. MYSQL: MySqlIntegrationTests.Status_patch_switches_open_done_and_done_clears_reminder — SKIPPED.",
+      "status": "partial_offline_blocked_mysql"
+    },
+    {
+      "id": "V02-SETTINGS",
+      "expect": "Настройки хранятся в %APPDATA%\\ShiftNote\\settings.json и применяются: звук уведомлений (+ «Проверить звук»), уведомления Windows, автозапуск при входе в Windows, сворачивать в трей, авто-выход по бездействию 5/10/15/30 мин. Битый файл не мешает запуску. Диалог «О приложении: ShiftNote · Уфанет, версия 0.2.0».",
+      "evidence": "CLIENT STORE (PASS, 24 cases): AppSettingsStoreTests — defaults (sound=true, toast=true, autostart=false, tray=true, idle=10), camelCase JSON file round-trip and reload from a new instance, overwrite without temp leftovers, broken/truncated/non-object JSON -> defaults, per-field fallback on wrong types, case-insensitive property read, idle out-of-range in file -> default, SaveAsync rejects -1/1441 without writing, 0 and 1440 accepted, null settings rejected, Changed event with saved settings, PlayTestSoundAsync plays even when SoundEnabled=false and swallows playback exceptions, cancelled token observed by GetAsync/SaveAsync/PlayTestSoundAsync. UI (static PASS): StaticContractTests.SettingsDialog_v02_exposes_all_required_controls (all switches, «Проверить звук», IdlePresets = { 5, 10, 15, 30 }, GetAsync/SaveAsync/PlayTestSoundAsync, «Версия 0.2.0», «ShiftNote · Уфанет»), SettingsDialog_cancels_pending_operations_on_dispose, Host_shell… (_idle.SetTimeout, MinimizeToTray, HideToTray, tray NotifyIcon). NOT VERIFIED: real %APPDATA% path via public ctor (tests use temp path), real HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run write (tests pass autostart=null, Apply swallows the failure), live tray icon/menu, live idle logout after 5/10/15/30 min (IdleTracker unit tests in tests/host pass, 67/67, but MainForm wiring is static-only), WebView2 rendering of SettingsDialog.",
+      "status": "partial_offline_not_verified_native"
+    },
+    {
+      "id": "V02-REMINDER-NATIVE",
+      "expect": "Перезвон: попап в приложении, реальный звук (chime), системное Windows-уведомление вне приложения (в т.ч. когда окно свёрнуто/в трее), клик поднимает окно. Текст уведомления: title «Перезвон», body «Заявка № N · фрагмент текста · HH:mm», без имени абонента.",
+      "evidence": "CLIENT LOGIC (PASS): ReminderPlannerTests (11 cases) — queue order, dedup on repeated refresh, snooze re-arm, external resolve, empty queue, native throw isolation, refresh error recovery, dispose idempotency and fast dispose during in-flight poll; Native_notification_carries_ticket_number_and_snippet_without_subscriber (Title «Перезвон», Body «Заявка № 7 · Первая строка вторая строка · HH:mm», no «Абонент»/«+7»); Native_notification_truncates_long_text_and_omits_empty_snippet (100 chars -> 59 chars + «…»; whitespace-only text -> «Заявка № 12 · HH:mm» without dangling separators). SHELL (static PASS): StaticContractTests.Host_shell_has_tray_toast_ufanet_title_and_notification_settings — NativeNotifications.ShowReminderAsync(ReminderNotification) honors settings.SoundEnabled (NotificationSound.Play, SoundPlayer + EmbeddedResource Assets\\notify.wav 98 828 bytes), settings.WindowsToastEnabled (MainForm.ShowToast -> NotifyIcon.ShowBalloonTip), restores hidden/minimized form, sets TopMost; MainForm has NotifyIcon, tray menu «Открыть ShiftNote»/«Выйти», DoubleClick and BalloonTipClicked -> ShowMainWindow. NOT VERIFIED LIVE: audible playback on real audio device; actual Windows toast appearing outside the app when window is hidden/minimized/to-tray; toast click raising the window (BalloonTipClicked only covered by source inspection); 10-second TopMost timer in a real window.",
+      "status": "partial_offline_not_verified_native"
+    },
+    {
+      "id": "V02-BRANDING",
+      "expect": "Упоминание Уфанет на экране входа, в шапке, в настройках и в заголовке окна; иконка приложения/трея/тоста в стилистике Уфанет; оранжевый акцент #FF7A00, плоский тёмный стиль.",
+      "evidence": "STATIC (PASS): StaticContractTests.AuthScreen_mentions_ufanet («Журнал оператора · Уфанет», «ShiftNote для АО «Уфанет»»); MainScreen_v02… (бейдж «Уфанет», «Журнал оператора · Уфанет»); SettingsDialog_v02… («ShiftNote · Уфанет»); Host_shell… (AppTitle = «ShiftNote — Уфанет»); client/Host/ShiftNote.Client.csproj: ApplicationIcon Assets\\shiftnote.ico + EmbeddedResource shiftnote.ico/notify.wav with LogicalName; AppIcon.Load used for Form.Icon (32) and NotifyIcon; app.css contains #FF7A00 (2 occurrences). NOT VERIFIED: how icons/badge/orange accent actually render in the live window and tray.",
+      "status": "partial_offline_not_verified_visual"
+    },
+    {
+      "id": "V02-REGRESSION",
+      "expect": "Без регрессий: вход/регистрация/выход, гонки сессии, изоляция владельца, поиск (в т.ч. по номеру заявки), сортировки, удаление, перезвон.",
+      "evidence": "CLIENT (PASS): ClientSessionCleanupTests (4) — logout clears state and raises Reset+Changed once with presented refresh token, logout survives server 500, rejected refresh clears session, transient refresh 500 keeps session; ClientSessionRaceTests (9) — late login/register/refresh/notes after logout or account switch are rejected (SessionChangedException or ApiException), stale data not delivered, no retry under the new token, single-flight refresh with concurrent 401s, refresh raises Changed; NoteFormatTests (16); StaticContractTests.MainScreen_v02… (search placeholder «Поиск по номеру заявки или тексту…», delete confirm «Заметка по заявке № N будет удалена безвозвратно.»). HOST SUITE RE-RUN (PASS): tests/host 67/67. API (PASS offline): tests/api 168 passed incl. NoteQueriesTests filter/search/sort (in-memory), ApiPipelineTests, JwtAndValidationPipelineTests. MYSQL (SKIPPED): MySqlIntegrationTests.Notes_crud_is_owner_scoped_and_foreign_ids_return_404, List_filters_search_and_sort_work_against_mysql, Reminder_lifecycle_overdue_and_validation, Note_write_contract_create_and_put_validation, Register_login_refresh_rotation_and_logout, Concurrent_refresh_claims_token_exactly_once, Concurrent_logout_is_idempotent_and_revokes_token; RefreshSecurityIntegrationTests (4).",
+      "status": "partial_offline_blocked_mysql"
+    },
+    {
+      "id": "V02-CONTRACT",
+      "expect": "DTO и интерфейсы клиента соответствуют согласованному контракту v0.2 (ShiftNote.Shared + client/UI/ClientContracts.cs).",
+      "evidence": "StaticContractTests.NoteDto_v02_has_int_ticket_no_and_no_subscriber_fields; NoteWriteRequest_has_only_text_tag_remind_at; Tag_and_status_contracts_have_v02_shape (TagDto Key/Label/Color/IsSystem, TagCreateRequest Label/Color, NoteStatusRequest Status, ReminderNotification Title/Body, AppSettings 5 fields); Api_and_settings_interfaces_declare_v02_methods (UpdateStatusAsync, GetTagsAsync, CreateTagAsync, SaveNoteAsync, ShowReminderAsync(ReminderNotification), IAppSettingsStore GetAsync/SaveAsync/PlayTestSoundAsync; ShiftNoteApiClient : IShiftNoteApi, ClientSession : IClientSession, AppSettingsStore : IAppSettingsStore, NativeNotifications : INativeNotifications) — PASS.",
+      "status": "verified_offline"
+    }
+  ],
+  "observations": [
+    {
+      "severity": "low",
+      "path": "client/Host/HttpJson.cs (ExtractMessage) + client/UI/NoteForm.razor (DescribeTagError)",
+      "summary": "При дубле тега сервер отвечает 400 problem+json: title «Ошибка валидации», detail «Проверьте значения полей.», errors.label=[«Тег с таким названием уже есть.»]. Разбор problem+json на клиенте берёт detail/title раньше errors, поэтому ApiException.Message = «Проверьте значения полей.» — конкретный текст полевой ошибки до пользователя не доходит. Кроме того, DescribeTagError в NoteForm сравнивает HttpRequestException, тогда как ShiftNoteApiClient бросает ApiException, поэтому ветки с дружелюбными текстами 400/409 недостижимы (работает fallback exception.Message). Тест фиксирует текущее поведение: ClientApiV02Tests.CreateTagAsync_duplicate_name_400_throws_api_exception_with_server_message. Не блокирует приёмку, но текст ошибки в форме — общий."
+    },
+    {
+      "severity": "note",
+      "path": "tests/client/AppSettingsStoreTests.cs",
+      "summary": "Внутренний конструктор AppSettingsStore(string, IAutostartController, Action) вызывается через reflection, т.к. InternalsVisibleTo в ShiftNote.Client.csproj выдан только ShiftNote.Host.Tests. В autostart передаётся null: AppSettingsStore.Apply ловит сбой применения, поэтому реальный реестр не затрагивается. При смене сигнатуры конструктора тесты упадут с явным сообщением."
+    },
+    {
+      "severity": "note",
+      "path": "tests/client/StaticContractTests.cs",
+      "summary": "Статические контракты привязаны к строкам разметки и подписям кнопок («№ заявки присваивается автоматически», «+ Свой тег», «Фильтр по тегу», «IdlePresets = { 5, 10, 15, 30 }» и т.п.). Осознанное изменение текста UI потребует синхронного обновления контрактного теста; зато подмена/удаление элемента ловится сразу."
+    },
+    {
+      "severity": "note",
+      "path": "tests/host vs tests/client",
+      "summary": "Проект Fullstack tests/host (67 тестов) частично пересекается с независимым tests/client (гонки сессии, HTTP-клиент, IdleTracker). Это дублирование оставлено намеренно: tests/client — независимая приёмка аудитора, tests/host — тесты разработчика; оба зелёные."
+    }
+  ],
+  "defects_found_in_audited_client": [
+    {
+      "severity": "low",
+      "path": "client/Host/HttpJson.cs ExtractMessage; client/UI/NoteForm.razor DescribeTagError (lines ~282-292)",
+      "summary": "Текст полевой ошибки валидации (errors.label) не показывается пользователю: сообщение = detail «Проверьте значения полей.». Ветки DescribeTagError на HttpRequestException — мёртвый код, т.к. бросается ApiException."
+    },
+    {
+      "severity": "note",
+      "path": "client/Host/AppSettingsStore.cs",
+      "summary": "Реальный путь %APPDATA%\\ShiftNote\\settings.json и запись автозапуска в HKCU\\...\\Run в этом аудите не проверялись (только логика хранилища и статические контракты). Требуется живая проверка."
+    }
+  ],
+  "not_verified": [
+    "MySQL: SHIFTNOTE_TEST_CONNECTION не задана — все 16 интеграционных тестов tests/api SKIPPED, не Passed: автонумерация заявок 1,2,3 и уникальность при параллельном создании, CRUD тегов и изоляция тегов между операторами, PATCH status open/done и очистка перезвона в БД, изоляция владельца на HTTP/SQL, фильтры/поиск/сортировки на MySQL, refresh-ротация/гонки/повтор/logout/истечение, применение миграции 20261219042603_ContractV02 и соответствие db/schema.sql.",
+    "Живой запуск API + клиента на MySQL 8.4 с миграцией v0.2 (стенд не поднимался аудитором).",
+    "Реальный звук chime на аудиоустройстве (проверено: встроенный ресурс notify.wav 98 828 байт, SoundPlayer, вызов из NativeNotifications при SoundEnabled=true и из PlayTestSoundAsync; на слух не проверено).",
+    "Системное Windows-уведомление вне приложения (NotifyIcon.ShowBalloonTip) — показ при свёрнутом/скрытом в трей окне, появление в Центре уведомлений, клик по тосту и подъём окна (BalloonTipClicked -> ShowMainWindow проверено только по исходнику).",
+    "Трей: иконка, контекстное меню «Открыть ShiftNote»/«Выйти», двойной клик, сворачивание в трей при закрытии (MainForm.HideToTray) — только статическая проверка.",
+    "Автозапуск: реальная запись/удаление HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\ShiftNote — не проверялось; в тестах autostart=null.",
+    "Авто-выход по бездействию 5/10/15/30 мин в живом окне: IdleTracker покрыт юнит-тестами tests/host (67/67), MainForm.ApplySettings/OnIdleTick — только статически и по исходнику.",
+    "Реальный %APPDATA%\\ShiftNote\\settings.json (публичный конструктор AppSettingsStore) — тесты используют временный путь.",
+    "UI в WebView2: рендер формы заметки (селект тегов, «+ Свой тег», подсказка авто-номера), сайдбар и фильтр по своему тегу, карточки, попап перезвона, модалка настроек, бейдж/иконки Уфанет — проверено статически по исходнику + через NoteFormat/ClientApi/ReminderPlanner, но не в живом окне.",
+    "Визуальная часть брендинга: читаемость оранжевого #FF7A00, вид иконок shiftnote.ico в окне/трее/тосте."
+  ],
+  "blockers": [
+    "Для формальной приёмки нужен SHIFTNOTE_TEST_CONNECTION на отдельную MySQL БД с 'test' в имени (живую shiftnote не трогать) — без него 16 интеграционных тестов остаются Skipped.",
+    "Нужен живой прогон v0.2: API на MySQL с применённой миграцией ContractV02 + клиент (реальный звук, Windows-тост вне окна и из трея, клик по тосту, трей, автозапуск, авто-выход, WebView2 UI)."
+  ]
+}

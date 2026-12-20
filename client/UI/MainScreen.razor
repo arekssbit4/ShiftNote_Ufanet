@@ -1,0 +1,1135 @@
+@inject IShiftNoteApi Api
+@inject IClientSession Session
+@inject INativeNotifications Native
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+<div class="shell">
+    <header class="topbar">
+        <div class="logo" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="7" rx="1.5"/><rect x="17" y="13" width="4" height="7" rx="1.5"/><path d="M12 6l-2 4h3l-2 4"/></svg>
+        </div>
+        <div class="brand">
+            <h1>ShiftNote</h1>
+            <p>Журнал оператора · Уфанет</p>
+        </div>
+        @if (_lunch is { } lunch)
+        {
+            <button type="button" id="lunch-indicator" class="lunch-chip @(lunch.Contains(NoteFormat.ToLocal(_now)) ? "now" : string.Empty)" title="Обед оператора — изменить в настройках" @onclick="OpenSettings" disabled="@_loggingOut">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><path d="M6 2v2M10 2v2M14 2v2"/></svg>
+                <span>@LunchSchedule.DescribeIndicator(lunch, NoteFormat.ToLocal(_now))</span>
+            </button>
+        }
+        <div class="spacer"></div>
+        <div class="operator" title="Оператор">
+            <div class="avatar" aria-hidden="true">@OperatorInitial<span class="online"></span></div>
+            <span class="operator-name">@OperatorName</span>
+        </div>
+        @if (IsAdmin)
+        {
+            <button type="button" id="admin-open" class="btn btn-ghost" @onclick="OpenAdmin" disabled="@_loggingOut">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                Пользователи
+            </button>
+        }
+        <button type="button" id="open-settings" class="btn btn-ghost" @onclick="OpenSettings" disabled="@_loggingOut">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            Настройки
+        </button>
+        <button type="button" class="btn btn-ghost" @onclick="LogoutAsync" disabled="@_loggingOut">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+            @(_loggingOut ? "Выходим…" : "Выйти")
+        </button>
+        <button type="button" class="btn btn-primary" @onclick="OpenCreate">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Заметка
+        </button>
+    </header>
+
+    <div class="main">
+        <aside class="sidebar">
+            <div class="search">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                <input type="search" aria-label="Поиск по заметкам" placeholder="Поиск по номеру заявки или тексту…"
+                       @bind="_search" @bind:event="oninput" @bind:after="() => OnSearchInput(new ChangeEventArgs { Value = _search })" />
+                @if (!string.IsNullOrEmpty(_search))
+                {
+                    <button type="button" class="search-clear" aria-label="Очистить поиск" title="Очистить поиск" @onclick="ClearSearchAsync">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                    </button>
+                }
+            </div>
+
+            <div class="side-title">Статус</div>
+            <nav class="filters" aria-label="Фильтр по статусу">
+                <button type="button" class="frow @(_view == ViewAll ? "active" : string.Empty)" aria-pressed="@(_view == ViewAll ? "true" : "false")" @onclick="() => SelectViewAsync(ViewAll)">
+                    <span class="fico c-accent"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+                    <span>Все</span>
+                    <span class="cnt">@CountAll</span>
+                </button>
+                <button type="button" class="frow @(_view == ViewOpen ? "active" : string.Empty)" aria-pressed="@(_view == ViewOpen ? "true" : "false")" @onclick="() => SelectViewAsync(ViewOpen)">
+                    <span class="fico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg></span>
+                    <span>Открытые</span>
+                    <span class="cnt">@CountOpen</span>
+                </button>
+                <button type="button" class="frow @(_view == ViewDone ? "active" : string.Empty)" aria-pressed="@(_view == ViewDone ? "true" : "false")" @onclick="() => SelectViewAsync(ViewDone)">
+                    <span class="fico c-green"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></span>
+                    <span>Решённые</span>
+                    <span class="cnt">@CountDone</span>
+                </button>
+                <button type="button" class="frow @(_view == ViewCallbacks ? "active" : string.Empty)" aria-pressed="@(_view == ViewCallbacks ? "true" : "false")" @onclick="() => SelectViewAsync(ViewCallbacks)">
+                    <span class="fico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></span>
+                    <span>Перезвоны</span>
+                    <span class="cnt">@CountCallbacks</span>
+                </button>
+                <button type="button" class="frow @(_view == ViewOverdue ? "active" : string.Empty)" aria-pressed="@(_view == ViewOverdue ? "true" : "false")" @onclick="() => SelectViewAsync(ViewOverdue)">
+                    <span class="fico c-red"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V13"/><circle cx="12" cy="16.5" r=".5" fill="currentColor"/></svg></span>
+                    <span>Просрочено</span>
+                    <span class="cnt">@CountOverdue</span>
+                </button>
+            </nav>
+
+            <div class="divider"></div>
+
+            <div class="side-title">Теги</div>
+            <div class="tags" role="group" aria-label="Фильтр по тегу">
+                @foreach (var tag in _tags)
+                {
+                    var current = _tag == tag.Key;
+                    <button type="button" class="tagrow @(current ? "active" : string.Empty)" style="--tag-color:@NoteFormat.TagColor(_tags, tag.Key)" aria-pressed="@(current ? "true" : "false")" @onclick="() => ToggleTagAsync(tag.Key)">
+                        <span class="dot" style="background:@NoteFormat.TagColor(_tags, tag.Key)"></span>
+                        <span>@NoteFormat.TagLabel(_tags, tag.Key)</span>
+                        <span class="cnt">@CountTag(tag.Key)</span>
+                    </button>
+                }
+                @if (_tagsError is not null)
+                {
+                    <div class="tags-note" role="status">@_tagsError</div>
+                }
+                else if (_tags.Count == 0 && _loadedOnce)
+                {
+                    <div class="tags-note" role="status">Теги не загружены.</div>
+                }
+            </div>
+
+            <div class="divider"></div>
+
+            <label class="sort" for="notes-sort">
+                <span>Сортировка</span>
+                <span class="select-wrap">
+                    <select id="notes-sort" class="select" @onchange="OnSortChanged">
+                        <option value="@SortNew" selected="@(_sort == SortNew)">Сначала новые</option>
+                        <option value="@SortOld" selected="@(_sort == SortOld)">Сначала старые</option>
+                        <option value="@SortRemind" selected="@(_sort == SortRemind)">По времени перезвона</option>
+                    </select>
+                </span>
+            </label>
+
+            @if (HasActiveFilter)
+            {
+                <button type="button" class="btn btn-outline btn-sm reset" @onclick="ResetFiltersAsync">Сбросить фильтры</button>
+            }
+        </aside>
+
+        <section class="notes-area" aria-label="Заметки">
+            @if (_bannerError is not null)
+            {
+                <div class="alert error banner" role="alert">
+                    <span>@_bannerError</span>
+                    <button type="button" class="alert-close" aria-label="Скрыть сообщение" @onclick="DismissBanner">✕</button>
+                </div>
+            }
+
+            @if (_loadError is not null)
+            {
+                <div class="alert error banner" role="alert">
+                    <span>@_loadError</span>
+                    <button type="button" class="btn btn-outline btn-sm" @onclick="ReloadAsync">Повторить</button>
+                </div>
+            }
+
+            @if (!_loadedOnce)
+            {
+                @if (_loadError is null && Session.IsAuthenticated)
+                {
+                    <div class="loading-state" role="status">
+                        <span class="loading-label">Загрузка заметок…</span>
+                        @for (var i = 0; i < 3; i++)
+                        {
+                            <div class="skeleton-card" aria-hidden="true">
+                                <div class="skeleton-row">
+                                    <span class="sk sk-title"></span>
+                                    <span class="sk sk-date"></span>
+                                    <span class="sk sk-pill"></span>
+                                </div>
+                                <span class="sk sk-line"></span>
+                                <div class="skeleton-row skeleton-foot">
+                                    <span class="sk sk-chip"></span>
+                                    <span class="sk sk-chip2"></span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            }
+            else
+            {
+                @if (_loading)
+                {
+                    <div class="notes-updating" role="status">Обновляем…</div>
+                }
+
+                @if (_notes.Count == 0)
+                {
+                    @* при ошибке загрузки пустое состояние вводит в заблуждение — достаточно баннера с «Повторить» *@
+                    @if (_loadError is null)
+                    {
+                        <div class="state-block">
+                            <span class="state-icon" aria-hidden="true">
+                                @if (HasActiveFilter)
+                                {
+                                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                                }
+                                else
+                                {
+                                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l2.5-7h11L20 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 13h5l1 2h4l1-2h5"/></svg>
+                                }
+                            </span>
+                            @if (HasActiveFilter)
+                            {
+                                <p>Ничего не найдено. Измените запрос или сбросьте фильтры.</p>
+                                <button type="button" class="btn btn-outline" @onclick="ResetFiltersAsync">Сбросить фильтры</button>
+                            }
+                            else
+                            {
+                                <p>Заметок пока нет. Создайте первую — по звонку или заявке.</p>
+                                <button type="button" class="btn btn-primary" @onclick="OpenCreate">Создать заметку</button>
+                            }
+                        </div>
+                    }
+                }
+                else
+                {
+                    @foreach (var note in _notes)
+                    {
+                        var overdue = NoteFormat.IsOverdue(note, _now);
+                        var pending = NoteFormat.IsPending(note);
+                        var isDone = note.Status == NoteFormat.StatusDone;
+                        var due = pending ? note.RemindAt : null;
+                        var cbLabel = NoteFormat.CallbackStateLabel(note.CbState);
+
+                        <article @key="note.Id" class="note-card @(overdue ? "overdue" : string.Empty)">
+                            <div class="note-main">
+                                <div class="note-no">
+                                    <span>@NoteFormat.TicketLabel(note.TicketNo)</span>
+                                    <span class="note-date" title="Создана">@NoteFormat.FormatLocal(note.CreatedAt)</span>
+                                </div>
+                                <div class="note-side">
+                                    @if (due is not null)
+                                    {
+                                        <div class="countdown @(overdue ? "late" : string.Empty)">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                                            <span>@(overdue ? NoteFormat.FormatOverdue(due.Value, _now) : NoteFormat.FormatCountdown(due.Value, _now))</span>
+                                        </div>
+                                    }
+                                    else if (cbLabel.Length > 0)
+                                    {
+                                        <div class="cb-state">@cbLabel</div>
+                                    }
+                                    <div class="status @(isDone ? "done" : string.Empty)">@NoteFormat.StatusLabel(note.Status)</div>
+                                </div>
+                            </div>
+
+                            <div class="note-body">
+                                <p class="note-text">@note.Text</p>
+                            </div>
+
+                            <div class="note-footer">
+                                <div class="note-meta">
+                                    <span class="chip" style="--tag-color:@NoteFormat.TagColor(_tags, note.Tag)"><span class="dot" style="background:@NoteFormat.TagColor(_tags, note.Tag)"></span>@NoteFormat.TagLabel(_tags, note.Tag)</span>
+                                    @if (due is not null)
+                                    {
+                                        <span class="remind-at" title="Время перезвона (местное)">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                                            @NoteFormat.FormatLocal(due.Value)
+                                        </span>
+                                    }
+                                </div>
+
+                                <div class="note-actions">
+                                    <button type="button" class="icon-btn" @onclick="() => OpenEdit(note)">Изменить</button>
+                                    @if (isDone)
+                                    {
+                                        <button type="button" class="icon-btn secondary" disabled="@(_busyNoteId is not null)" @onclick="() => ToggleDoneAsync(note)">Открыть</button>
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="icon-btn ok" disabled="@(_busyNoteId is not null)" @onclick="() => ToggleDoneAsync(note)">Решена</button>
+                                    }
+                                    <button type="button" class="icon-btn danger" disabled="@(_busyNoteId is not null)" @onclick="() => AskDelete(note)">Удалить</button>
+                                </div>
+                            </div>
+                        </article>
+                    }
+                }
+            }
+        </section>
+    </div>
+</div>
+
+@if (_editorOpen)
+{
+    <NoteForm Existing="@_editingNote" Lunch="@_lunch" OnSaved="OnNoteSaved" OnCancel="CloseEditor" />
+}
+
+@if (_settingsOpen)
+{
+    <SettingsDialog OnClose="CloseSettings" OnSaved="ReloadSettingsSourcesAsync" />
+}
+
+@if (_adminOpen)
+{
+    <AdminUsersPanel OnClose="CloseAdmin" />
+}
+
+@if (_lunchPromptOpen)
+{
+    <LunchPromptDialog OnClose="CloseLunchPrompt" OnSaved="OnLunchPromptSaved" />
+}
+
+@if (_deleteTarget is not null)
+{
+    <div class="modal-backdrop">
+        <div id="@ModalFocus.DeleteModalId" class="modal confirm" role="alertdialog" aria-modal="true" aria-labelledby="delete-title" tabindex="-1" @onkeydown="OnDeleteKeyDown">
+            <div class="confirm-head">
+                <span class="confirm-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg>
+                </span>
+                <h2 id="delete-title">Удалить заметку?</h2>
+            </div>
+            <p class="confirm-text">Заметка по заявке № @_deleteTarget.TicketNo будет удалена безвозвратно.</p>
+            @if (_deleteError is not null)
+            {
+                <div class="alert error" role="alert">@_deleteError</div>
+            }
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline" disabled="@_deleting" @onclick="CancelDelete">Отмена</button>
+                <button type="button" class="btn btn-danger" disabled="@_deleting" @onclick="ConfirmDeleteAsync">@(_deleting ? "Удаляем…" : "Удалить")</button>
+            </div>
+        </div>
+    </div>
+}
+
+@if (_planner?.Current is { } reminder)
+{
+    var snippet = NoteFormat.TextSnippet(reminder.Text, 60);
+    var meta = NoteFormat.TicketLabel(reminder.TicketNo)
+        + (snippet.Length > 0 ? $" · {snippet}" : string.Empty)
+        + (reminder.RemindAt is { } at ? $" · {NoteFormat.FormatClock(at)}" : string.Empty);
+    <div class="reminder-popup" role="alertdialog" aria-modal="false" aria-labelledby="reminder-title" aria-describedby="reminder-meta">
+        <div class="popup-head">
+            <div class="bell" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 0 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>
+            </div>
+            <div class="popup-text">
+                <h2 id="reminder-title">Перезвонить</h2>
+                <p id="reminder-meta">@meta</p>
+                @if (_planner!.QueueLength > 1)
+                {
+                    <p class="popup-queue">В очереди ещё @(_planner.QueueLength - 1)</p>
+                }
+            </div>
+        </div>
+
+        @if (_reminderError is not null)
+        {
+            <div class="alert error" role="alert">@_reminderError</div>
+        }
+
+        <div class="popup-actions">
+            <button type="button" class="btn btn-primary" disabled="@_reminderBusy" @onclick='() => ResolveReminderAsync("done")'>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
+                Позвонил
+            </button>
+            <button type="button" class="btn btn-outline" disabled="@_reminderBusy" @onclick='() => ResolveReminderAsync("snooze")'>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                Отложить 5 мин
+            </button>
+            <button type="button" class="btn btn-dim" disabled="@_reminderBusy" @onclick='() => ResolveReminderAsync("missed")'>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
+                Пропустил
+            </button>
+        </div>
+    </div>
+}
+
+@code {
+    private const string ViewAll = "all";
+    private const string ViewOpen = "open";
+    private const string ViewDone = "done";
+    private const string ViewCallbacks = "callbacks";
+    private const string ViewOverdue = "overdue";
+    private const string SortNew = "new";
+    private const string SortOld = "old";
+    private const string SortRemind = "remind";
+
+    private CancellationTokenSource _lifetime = new();
+
+    private ReminderPlanner? _planner;
+    private Timer? _clockTimer;
+    private CancellationTokenSource? _loadCts;
+    private CancellationTokenSource? _searchDebounce;
+    private int _loadVersion;
+    private int _epoch;
+    private int? _sessionUserId;
+
+    private IReadOnlyList<NoteDto> _notes = Array.Empty<NoteDto>();
+    private IReadOnlyList<NoteDto> _allNotes = Array.Empty<NoteDto>();
+    private IReadOnlyList<TagDto> _tags = Array.Empty<TagDto>();
+    private string? _tagsError;
+    private DateTimeOffset _now = DateTimeOffset.UtcNow;
+    private volatile bool _clockNeeded;
+    private bool _notesNeedClock;
+    private LunchWindow? _lunch;
+    private int _soundVolume = SoundVolumePolicy.Default;
+    private bool _disposed;
+    private bool _loading;
+    private bool _loadedOnce;
+    private string? _loadError;
+    private string? _bannerError;
+
+    private string _view = ViewAll;
+    private string? _tag;
+    private string _search = string.Empty;
+    private string _sort = SortNew;
+
+    private bool _loggingOut;
+    private bool _settingsOpen;
+
+    // Волна v0.5: панель администратора (только роль admin) и окно «Когда у вас обед?» при старте.
+    private bool _adminOpen;
+    private bool _lunchPromptOpen;
+    // Для кого в этой сессии входа уже приняли решение об окне обеда (спросили или обед уже задан);
+    // сбрасывается в ClearUiState при выходе/смене пользователя.
+    private int? _lunchPromptUserId;
+
+    private bool _editorOpen;
+    private NoteDto? _editingNote;
+
+    private NoteDto? _deleteTarget;
+    private bool _deleting;
+    private string? _deleteError;
+    private bool _deleteFocusPending;
+
+    private int? _busyNoteId;
+
+    private bool _reminderBusy;
+    private string? _reminderError;
+
+    private string OperatorName
+    {
+        get
+        {
+            var user = Session.User;
+            if (user is null) return "Оператор";
+            return string.IsNullOrWhiteSpace(user.Name) ? user.Login : user.Name;
+        }
+    }
+
+    private string OperatorInitial
+    {
+        get
+        {
+            var name = OperatorName.Trim();
+            return name.Length > 0 ? name[..1].ToUpperInvariant() : "О";
+        }
+    }
+
+    private bool HasActiveFilter =>
+        _view != ViewAll || _tag is not null || !string.IsNullOrWhiteSpace(_search);
+
+    /// <summary>Кнопка «Пользователи» в шапке — только для роли admin (без учёта регистра).</summary>
+    private bool IsAdmin => AdminUsersPolicy.IsAdmin(Session.User);
+
+    private int CountAll => _allNotes.Count;
+
+    private int CountOpen => _allNotes.Count(n => n.Status == NoteFormat.StatusOpen);
+
+    private int CountDone => _allNotes.Count(n => n.Status == NoteFormat.StatusDone);
+
+    private int CountCallbacks => _allNotes.Count(NoteFormat.IsPending);
+
+    private int CountOverdue => _allNotes.Count(n => NoteFormat.IsOverdue(n, _now));
+
+    private int CountTag(string tag) => _allNotes.Count(n => string.Equals(n.Tag, tag, StringComparison.Ordinal));
+
+    protected override async Task OnInitializedAsync()
+    {
+        _sessionUserId = Session.User?.Id;
+        Session.Changed += OnSessionChanged;
+        StartPlanner();
+        _clockTimer = new Timer(OnClock, null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+        await Task.WhenAll(ReloadAsync(), LoadScheduleAsync(_epoch, _lifetime.Token), LoadSoundAsync(_epoch, _lifetime.Token));
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_deleteTarget is not null && _deleteFocusPending)
+        {
+            _deleteFocusPending = false;
+            await ModalFocus.TrapAsync(JS, ModalFocus.DeleteModalId);
+        }
+    }
+
+    private void StartPlanner()
+    {
+        if (_disposed || _planner is not null) return;
+        var planner = new ReminderPlanner(Api, Native);
+        planner.Changed += OnPlannerChanged;
+        _planner = planner;
+        planner.Start();
+    }
+
+    private ReminderPlanner? DetachPlanner()
+    {
+        var planner = _planner;
+        _planner = null;
+        if (planner is not null) planner.Changed -= OnPlannerChanged;
+        return planner;
+    }
+
+    private void OnSessionChanged()
+    {
+        if (_disposed) return;
+        try
+        {
+            _ = InvokeAsync(HandleSessionChangedAsync).ContinueWith(static task => _ = task.Exception, TaskScheduler.Default);
+        }
+        catch (ObjectDisposedException) { }
+        catch (InvalidOperationException) { }
+    }
+
+    private async Task HandleSessionChangedAsync()
+    {
+        if (_disposed) return;
+
+        if (!Session.IsAuthenticated)
+        {
+            // выход или истёкшая сессия: гасим UI сразу, не дожидаясь размонтирования компонента
+            _epoch++;
+            var planner = DetachPlanner();
+            ClearUiState();
+            if (planner is not null) await planner.DisposeAsync();
+            return;
+        }
+
+        var userId = Session.User?.Id;
+        if (userId == _sessionUserId) return;
+
+        // смена аккаунта без размонтирования: старые данные, форма, очередь и звуки не должны переехать в новый
+        _sessionUserId = userId;
+        _epoch++;
+        var epoch = _epoch;
+        var oldPlanner = DetachPlanner();
+        ClearUiState();
+        if (oldPlanner is not null) await oldPlanner.DisposeAsync();
+        if (_disposed || epoch != _epoch || !Session.IsAuthenticated) return;
+        StartPlanner();
+        await Task.WhenAll(ReloadAsync(), LoadScheduleAsync(epoch, _lifetime.Token), LoadSoundAsync(epoch, _lifetime.Token));
+    }
+
+    private void UpdateClockNeeded()
+    {
+        // Тик нужен и для обратного отсчёта перезвонов, и для индикатора обеда в шапке.
+        _clockNeeded = _notesNeedClock || _lunch is not null;
+    }
+
+    private async Task LoadScheduleAsync(int epoch, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var schedule = await Api.GetScheduleAsync(cancellationToken);
+            if (_disposed || epoch != _epoch || cancellationToken.IsCancellationRequested) return;
+            _lunch = LunchSchedule.FromSchedule(schedule);
+            _now = DateTimeOffset.UtcNow;
+            UpdateClockNeeded();
+            // Только успешный ответ сервера: при ошибке загрузки окно не открываем.
+            MaybeOpenLunchPrompt(schedule);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
+        catch (ObjectDisposedException) { }
+        catch (Exception)
+        {
+            if (_disposed || epoch != _epoch || cancellationToken.IsCancellationRequested) return;
+            // Сбой загрузки обеда не ломает экран: просто не показываем индикатор.
+            _lunch = null;
+            UpdateClockNeeded();
+        }
+    }
+
+    private async Task LoadSoundAsync(int epoch, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var sound = await Api.GetSoundAsync(cancellationToken);
+            if (_disposed || epoch != _epoch || cancellationToken.IsCancellationRequested) return;
+            _soundVolume = SoundVolumePolicy.FromDto(sound);
+            Native.SetSoundVolume(_soundVolume);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
+        catch (ObjectDisposedException) { }
+        catch (Exception)
+        {
+            if (_disposed || epoch != _epoch || cancellationToken.IsCancellationRequested) return;
+            // Сбой загрузки громкости не ломает экран: остаётся дефолт, общий с сервером.
+            _soundVolume = SoundVolumePolicy.Default;
+            Native.SetSoundVolume(_soundVolume);
+        }
+    }
+
+    /// <summary>
+    /// Волна v0.5: после успешной загрузки расписания решаем один раз за сессию входа пользователя, показать ли
+    /// окно «Когда у вас обед?». Решение фиксируется сразу (и для «обед уже задан», и при показе окна), поэтому
+    /// «Позже»/Escape и повторные загрузки расписания окно не переоткрывают; ClearUiState сбрасывает его
+    /// при выходе/смене пользователя, а новый запуск приложения создаёт MainScreen заново.
+    /// </summary>
+    private void MaybeOpenLunchPrompt(ScheduleDto schedule)
+    {
+        if (_disposed || !Session.IsAuthenticated) return;
+        var userId = Session.User?.Id;
+        if (!LunchPromptPolicy.NeedsDecision(_lunchPromptUserId, userId)) return;
+        _lunchPromptUserId = userId;
+        if (_settingsOpen || _lunchPromptOpen) return;
+        if (!LunchPromptPolicy.ShouldShow(schedule, _lunch)) return;
+        _lunchPromptOpen = true;
+    }
+
+    /// <summary>«Позже»/Escape/крестик: закрываем окно без сохранения; в этой сессии входа оно больше не откроется.</summary>
+    private void CloseLunchPrompt()
+    {
+        if (_disposed) return;
+        _lunchPromptOpen = false;
+    }
+
+    /// <summary>Обед сохранён из окна: применяем к индикатору в шапке и закрываем окно.</summary>
+    private void OnLunchPromptSaved(ScheduleDto saved)
+    {
+        if (_disposed) return;
+        _lunch = LunchSchedule.FromSchedule(saved);
+        _now = DateTimeOffset.UtcNow;
+        UpdateClockNeeded();
+        _lunchPromptOpen = false;
+    }
+
+    /// <summary>Кнопка «Пользователи» в шапке: панель администратора только для роли admin.</summary>
+    private void OpenAdmin()
+    {
+        if (_disposed || !Session.IsAuthenticated || !IsAdmin) return;
+        _adminOpen = true;
+    }
+
+    private void CloseAdmin()
+    {
+        if (_disposed) return;
+        _adminOpen = false;
+    }
+
+    private void ClearUiState()
+    {
+        CancelAndDispose(_loadCts);
+        _loadCts = null;
+        CancelAndDispose(_searchDebounce);
+        _searchDebounce = null;
+        CancelAndDispose(_lifetime);
+        _lifetime = new CancellationTokenSource();
+        _loadVersion++;
+        _clockNeeded = false;
+        _notesNeedClock = false;
+        _lunch = null;
+        _soundVolume = SoundVolumePolicy.Default;
+        Native.SetSoundVolume(_soundVolume);
+
+        _notes = Array.Empty<NoteDto>();
+        _allNotes = Array.Empty<NoteDto>();
+        _tags = Array.Empty<TagDto>();
+        _tagsError = null;
+        _loading = false;
+        _loadedOnce = false;
+        _loadError = null;
+        _bannerError = null;
+        _view = ViewAll;
+        _tag = null;
+        _search = string.Empty;
+        _sort = SortNew;
+        _loggingOut = false;
+        _settingsOpen = false;
+        _adminOpen = false;
+        _lunchPromptOpen = false;
+        _lunchPromptUserId = null;
+        _editorOpen = false;
+        _editingNote = null;
+        _deleteTarget = null;
+        _deleting = false;
+        _deleteError = null;
+        _deleteFocusPending = false;
+        _busyNoteId = null;
+        _reminderBusy = false;
+        _reminderError = null;
+
+        SafeStateHasChanged();
+    }
+
+    private NotesQuery BuildQuery()
+    {
+        var status = _view switch
+        {
+            ViewOpen => NoteFormat.StatusOpen,
+            ViewDone => NoteFormat.StatusDone,
+            ViewOverdue => "overdue",
+            ViewCallbacks => NoteFormat.StatusOpen,
+            _ => null,
+        };
+        var q = string.IsNullOrWhiteSpace(_search) ? null : _search.Trim();
+        return new NotesQuery(Status: status, Tag: _tag, Q: q, Sort: _sort);
+    }
+
+    private async Task ReloadAsync()
+    {
+        if (_disposed || !Session.IsAuthenticated) return;
+
+        var epoch = _epoch;
+        var previous = _loadCts;
+        var cts = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
+        _loadCts = cts;
+        CancelAndDispose(previous);
+
+        var version = ++_loadVersion;
+        _loading = true;
+        if (!_loadedOnce) _loadError = null;
+        SafeStateHasChanged();
+
+        try
+        {
+            var listTask = Api.GetNotesAsync(BuildQuery(), cts.Token);
+            var allTask = Api.GetNotesAsync(new NotesQuery(), cts.Token);
+            var tagsTask = LoadTagsAsync(cts.Token);
+            await Task.WhenAll(listTask, allTask, tagsTask);
+
+            if (_disposed || epoch != _epoch || version != _loadVersion) return;
+
+            var list = await listTask;
+            var all = await allTask;
+            if (_view == ViewCallbacks) list = list.Where(NoteFormat.IsPending).ToList();
+
+            _notes = list;
+            _allNotes = all;
+            _now = DateTimeOffset.UtcNow;
+            _clockNeeded = list.Any(n => n.RemindAt is not null && n.CbState == NoteFormat.CbPending && n.Status == NoteFormat.StatusOpen);
+            _notesNeedClock = _clockNeeded;
+            UpdateClockNeeded();
+            _loadedOnce = true;
+            _loadError = null;
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+            return;
+        }
+        catch (Exception ex)
+        {
+            if (_disposed || epoch != _epoch || version != _loadVersion) return;
+            _loadError = NoteFormat.DescribeError(ex, "Не удалось загрузить заметки.");
+        }
+        finally
+        {
+            if (!_disposed && epoch == _epoch && version == _loadVersion)
+            {
+                _loading = false;
+                SafeStateHasChanged();
+            }
+        }
+    }
+
+    private async Task LoadTagsAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            var tags = await Api.GetTagsAsync(cancellationToken);
+            if (_disposed || cancellationToken.IsCancellationRequested) return;
+            _tags = tags ?? Array.Empty<TagDto>();
+            _tagsError = null;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
+        catch (Exception ex)
+        {
+            if (_disposed || cancellationToken.IsCancellationRequested) return;
+            _tagsError = NoteFormat.DescribeError(ex, "Не удалось загрузить теги.");
+        }
+    }
+
+    private async Task SelectViewAsync(string view)
+    {
+        if (_disposed || _view == view) return;
+        _view = view;
+        await ReloadAsync();
+    }
+
+    private async Task ToggleTagAsync(string tag)
+    {
+        if (_disposed) return;
+        _tag = _tag == tag ? null : tag;
+        await ReloadAsync();
+    }
+
+    private async Task OnSortChanged(ChangeEventArgs e)
+    {
+        if (_disposed) return;
+        var value = e.Value?.ToString();
+        _sort = value == SortOld ? SortOld : value == SortRemind ? SortRemind : SortNew;
+        await ReloadAsync();
+    }
+
+    private async Task ResetFiltersAsync()
+    {
+        if (_disposed) return;
+        CancelAndDispose(_searchDebounce);
+        _searchDebounce = null;
+        _view = ViewAll;
+        _tag = null;
+        _search = string.Empty;
+        await ReloadAsync();
+    }
+
+    private async Task ClearSearchAsync()
+    {
+        if (_disposed) return;
+        CancelAndDispose(_searchDebounce);
+        _searchDebounce = null;
+        if (string.IsNullOrEmpty(_search)) return;
+        _search = string.Empty;
+        await ReloadAsync();
+    }
+
+    private async Task OnSearchInput(ChangeEventArgs e)
+    {
+        if (_disposed) return;
+        _search = e.Value?.ToString() ?? string.Empty;
+        CancelAndDispose(_searchDebounce);
+        var epoch = _epoch;
+        var cts = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
+        _searchDebounce = cts;
+        try
+        {
+            await Task.Delay(350, cts.Token);
+            if (_disposed || epoch != _epoch || cts.IsCancellationRequested) return;
+            await InvokeAsync(ReloadAsync);
+        }
+        catch (OperationCanceledException) { }
+        catch (ObjectDisposedException) { }
+    }
+
+    private void OpenCreate()
+    {
+        if (_disposed || !Session.IsAuthenticated) return;
+        _editingNote = null;
+        _editorOpen = true;
+    }
+
+    private void OpenEdit(NoteDto note)
+    {
+        if (_disposed || !Session.IsAuthenticated) return;
+        _editingNote = note;
+        _editorOpen = true;
+    }
+
+    private void CloseEditor()
+    {
+        if (_disposed) return;
+        _editorOpen = false;
+        _editingNote = null;
+    }
+
+    private void OpenSettings()
+    {
+        if (_disposed || !Session.IsAuthenticated) return;
+        _settingsOpen = true;
+    }
+
+    private async Task CloseSettings()
+    {
+        if (_disposed) return;
+        _settingsOpen = false;
+        if (!Session.IsAuthenticated) return;
+        // Настройки могли изменить обед и громкость звука: перечитываем оба и применяем к планировщику/индикатору.
+        await Task.WhenAll(LoadScheduleAsync(_epoch, _lifetime.Token), LoadSoundAsync(_epoch, _lifetime.Token));
+    }
+
+    /// <summary>
+    /// OnSaved из SettingsDialog: сохранение уже изменило обед/громкость на сервере, а диалог ещё открыт —
+    /// перечитываем оба сразу, чтобы напоминания играли с новой громкостью, а индикатор обеда был актуален.
+    /// </summary>
+    private async Task ReloadSettingsSourcesAsync()
+    {
+        if (_disposed || !Session.IsAuthenticated) return;
+        await Task.WhenAll(LoadScheduleAsync(_epoch, _lifetime.Token), LoadSoundAsync(_epoch, _lifetime.Token));
+    }
+
+    private async Task OnNoteSaved(NoteDto saved)
+    {
+        if (_disposed || !_editorOpen || !Session.IsAuthenticated) return;
+        _editorOpen = false;
+        _editingNote = null;
+        _planner?.NotifyChanged();
+        await ReloadAsync();
+    }
+
+    private async Task ToggleDoneAsync(NoteDto note)
+    {
+        if (_disposed || !Session.IsAuthenticated || _busyNoteId is not null) return;
+        var epoch = _epoch;
+        _busyNoteId = note.Id;
+        _bannerError = null;
+        var nextStatus = note.Status == NoteFormat.StatusDone ? NoteFormat.StatusOpen : NoteFormat.StatusDone;
+        try
+        {
+            await Api.UpdateStatusAsync(note.Id, new NoteStatusRequest(nextStatus), _lifetime.Token);
+            if (_disposed || epoch != _epoch) return;
+            _planner?.NotifyChanged();
+        }
+        catch (OperationCanceledException) when (_disposed || epoch != _epoch) { return; }
+        catch (Exception ex)
+        {
+            if (_disposed || epoch != _epoch) return;
+            _bannerError = NoteFormat.DescribeError(ex, "Не удалось изменить статус заметки.");
+        }
+        finally
+        {
+            if (epoch == _epoch) _busyNoteId = null;
+        }
+
+        if (!_disposed && epoch == _epoch) await ReloadAsync();
+    }
+
+    private void AskDelete(NoteDto note)
+    {
+        if (_disposed || !Session.IsAuthenticated) return;
+        _deleteTarget = note;
+        _deleteError = null;
+        _deleteFocusPending = true;
+    }
+
+    private void CancelDelete()
+    {
+        if (_deleting || _disposed) return;
+        _deleteTarget = null;
+        _deleteError = null;
+        _deleteFocusPending = false;
+        _ = ModalFocus.ReleaseAsync(JS, ModalFocus.DeleteModalId);
+    }
+
+    private void OnDeleteKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape" && !_deleting && !_disposed) CancelDelete();
+    }
+
+    private async Task ConfirmDeleteAsync()
+    {
+        var target = _deleteTarget;
+        if (target is null || _deleting || _disposed || !Session.IsAuthenticated) return;
+        var epoch = _epoch;
+        _deleting = true;
+        _deleteError = null;
+        var deleted = false;
+        try
+        {
+            await Api.DeleteNoteAsync(target.Id, _lifetime.Token);
+            deleted = true;
+        }
+        catch (OperationCanceledException) when (_disposed || epoch != _epoch) { return; }
+        catch (Exception ex)
+        {
+            if (_disposed || epoch != _epoch) return;
+            _deleteError = NoteFormat.DescribeError(ex, "Не удалось удалить заметку.");
+        }
+        finally
+        {
+            if (epoch == _epoch) _deleting = false;
+        }
+
+        if (_disposed || epoch != _epoch) return;
+        if (deleted)
+        {
+            _deleteTarget = null;
+            _deleteFocusPending = false;
+            _ = ModalFocus.ReleaseAsync(JS, ModalFocus.DeleteModalId);
+            _planner?.NotifyChanged();
+        }
+        await ReloadAsync();
+    }
+
+    private async Task ResolveReminderAsync(string action)
+    {
+        var planner = _planner;
+        if (planner is null || _reminderBusy || _disposed || !Session.IsAuthenticated) return;
+        var epoch = _epoch;
+        _reminderBusy = true;
+        _reminderError = null;
+        var resolved = false;
+        try
+        {
+            await planner.ResolveCurrentAsync(action);
+            resolved = true;
+        }
+        catch (OperationCanceledException) when (_disposed || epoch != _epoch) { return; }
+        catch (Exception ex)
+        {
+            if (_disposed || epoch != _epoch) return;
+            _reminderError = NoteFormat.DescribeError(ex, "Не удалось сохранить действие. Попробуйте ещё раз.");
+        }
+        finally
+        {
+            if (epoch == _epoch) _reminderBusy = false;
+        }
+
+        if (!resolved || _disposed || epoch != _epoch || _reminderError is not null) return;
+        await ReloadAsync();
+    }
+
+    private async Task LogoutAsync()
+    {
+        if (_loggingOut || _disposed) return;
+        var epoch = _epoch;
+        _loggingOut = true;
+        _bannerError = null;
+        try
+        {
+            await Session.LogoutAsync();
+        }
+        catch (Exception ex)
+        {
+            if (_disposed || epoch != _epoch) return;
+            _bannerError = NoteFormat.DescribeError(ex, "Не удалось выйти. Попробуйте ещё раз.");
+        }
+        finally
+        {
+            if (epoch == _epoch)
+            {
+                _loggingOut = false;
+                SafeStateHasChanged();
+            }
+        }
+    }
+
+    private void DismissBanner()
+    {
+        if (_disposed) return;
+        _bannerError = null;
+    }
+
+    private void OnClock(object? state)
+    {
+        if (_disposed || !_clockNeeded) return;
+        PostToUi(_epoch, () =>
+        {
+            _now = DateTimeOffset.UtcNow;
+            SafeStateHasChanged();
+        });
+    }
+
+    private void OnPlannerChanged()
+    {
+        if (_disposed) return;
+        var epoch = _epoch;
+        PostToUi(epoch, () =>
+        {
+            _now = DateTimeOffset.UtcNow;
+            SafeStateHasChanged();
+        });
+    }
+
+    private void PostToUi(int epoch, Action action)
+    {
+        if (_disposed || epoch != _epoch) return;
+        try
+        {
+            _ = InvokeAsync(() =>
+            {
+                if (_disposed || epoch != _epoch) return;
+                action();
+            }).ContinueWith(static task => _ = task.Exception, TaskScheduler.Default);
+        }
+        catch (ObjectDisposedException) { }
+        catch (InvalidOperationException) { }
+    }
+
+    private void SafeStateHasChanged()
+    {
+        if (_disposed) return;
+        try
+        {
+            StateHasChanged();
+        }
+        catch (ObjectDisposedException) { }
+        catch (InvalidOperationException) { }
+    }
+
+    private static void CancelAndDispose(CancellationTokenSource? cts)
+    {
+        if (cts is null) return;
+        try { cts.Cancel(); }
+        catch (ObjectDisposedException) { }
+        cts.Dispose();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        _epoch++;
+        Session.Changed -= OnSessionChanged;
+
+        if (_clockTimer is not null)
+        {
+            await _clockTimer.DisposeAsync();
+            _clockTimer = null;
+        }
+
+        CancelAndDispose(_loadCts);
+        _loadCts = null;
+        CancelAndDispose(_searchDebounce);
+        _searchDebounce = null;
+        CancelAndDispose(_lifetime);
+        _loadVersion++;
+        _clockNeeded = false;
+        _notesNeedClock = false;
+        _lunch = null;
+        _soundVolume = SoundVolumePolicy.Default;
+        Native.SetSoundVolume(_soundVolume);
+
+        var planner = DetachPlanner();
+        if (planner is not null) await planner.DisposeAsync();
+
+        _notes = Array.Empty<NoteDto>();
+        _allNotes = Array.Empty<NoteDto>();
+        _tags = Array.Empty<TagDto>();
+        _tagsError = null;
+        _loading = false;
+        _loadedOnce = false;
+        _loadError = null;
+        _bannerError = null;
+        _settingsOpen = false;
+        _adminOpen = false;
+        _lunchPromptOpen = false;
+        _editorOpen = false;
+        _editingNote = null;
+        _deleteTarget = null;
+        _deleteError = null;
+        _deleting = false;
+        _deleteFocusPending = false;
+        _ = ModalFocus.ReleaseAsync(JS, ModalFocus.DeleteModalId);
+        _ = ModalFocus.ReleaseAsync(JS, ModalFocus.AdminUsersModalId);
+        _ = ModalFocus.ReleaseAsync(JS, ModalFocus.LunchPromptModalId);
+        _busyNoteId = null;
+        _reminderBusy = false;
+        _reminderError = null;
+    }
+}

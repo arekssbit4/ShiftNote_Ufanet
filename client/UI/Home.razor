@@ -1,0 +1,70 @@
+@implements IDisposable
+@inject IAppSettingsStore Store
+@inject IJSRuntime JS
+
+<link rel="stylesheet" href="_content/ShiftNote.UI/css/app.css" />
+
+<div class="app">
+    @if (_authenticated)
+    {
+        <MainScreen />
+    }
+    else
+    {
+        <AuthScreen />
+    }
+</div>
+
+@code {
+    [Inject] private IClientSession Session { get; set; } = default!;
+
+    private bool _authenticated;
+    private bool _disposed;
+    private string _theme = ThemePreference.System;
+
+    protected override void OnInitialized()
+    {
+        _authenticated = Session.IsAuthenticated;
+        _theme = ThemeStore.ReadSaved(Store);
+        Session.Changed += OnSessionChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await ThemeApplier.ApplyAsync(JS, _theme);
+    }
+
+    private void OnSessionChanged()
+    {
+        if (_disposed) return;
+        try
+        {
+            _ = InvokeAsync(() =>
+            {
+                if (_disposed) return;
+                _authenticated = Session.IsAuthenticated;
+                SafeStateHasChanged();
+            }).ContinueWith(static task => _ = task.Exception, TaskScheduler.Default);
+        }
+        catch (ObjectDisposedException) { }
+        catch (InvalidOperationException) { }
+    }
+
+    private void SafeStateHasChanged()
+    {
+        if (_disposed) return;
+        try
+        {
+            StateHasChanged();
+        }
+        catch (ObjectDisposedException) { }
+        catch (InvalidOperationException) { }
+    }
+
+    public void Dispose()
+    {
+        _disposed = true;
+        Session.Changed -= OnSessionChanged;
+    }
+}

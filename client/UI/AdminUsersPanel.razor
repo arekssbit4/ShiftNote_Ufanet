@@ -1,0 +1,646 @@
+@inject IShiftNoteApi Api
+@inject IClientSession Session
+@inject IJSRuntime JS
+@implements IDisposable
+
+<div class="modal-backdrop">
+    <div id="@ModalFocus.AdminUsersModalId" class="modal admin-panel" role="dialog" aria-modal="true" aria-labelledby="admin-title" tabindex="-1" @onkeydown="OnKeyDown">
+        <div class="modal-head">
+            <h2 id="admin-title">Пользователи</h2>
+            <button id="admin-close" type="button" class="icon-close" aria-label="Закрыть управление пользователями" @onclick="CloseAsync" disabled="@(_busy || _deleting)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </div>
+
+        @if (_usersLoading && _users.Count == 0)
+        {
+            <div class="state-block compact" role="status">Загрузка пользователей…</div>
+        }
+
+        @if (_loadError is not null)
+        {
+            <div class="alert error" role="alert">
+                <span>@_loadError</span>
+                <button id="admin-retry" type="button" class="btn btn-outline btn-sm" disabled="@_usersLoading" @onclick="LoadAsync">Повторить</button>
+            </div>
+        }
+
+        @if (_users.Count > 0 || (!_usersLoading && _loadError is null))
+        {
+            <div class="admin-toolbar">
+                <button id="admin-add" type="button" class="btn btn-primary" disabled="@(_busy || _deleting || _creating || _editing is not null)" @onclick="OpenCreate">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                    Добавить пользователя
+                </button>
+            </div>
+
+            @if (_creating)
+            {
+                <div class="admin-form" id="admin-create-form">
+                    <h3 class="admin-form-title">Новый пользователь</h3>
+                    @if (_createError is not null)
+                    {
+                        <div class="alert error" role="alert">@_createError</div>
+                    }
+                    <div class="form-grid">
+                        <div class="field @(_createLoginError is not null ? "has-error" : string.Empty)">
+                            <label for="admin-create-login">Логин</label>
+                            <input id="admin-create-login" type="text" @bind="_createLogin" disabled="@_busy" autocomplete="off" />
+                            @if (_createLoginError is not null)
+                            {
+                                <span class="field-error" role="alert">@_createLoginError</span>
+                            }
+                        </div>
+                        <div class="field @(_createNameError is not null ? "has-error" : string.Empty)">
+                            <label for="admin-create-name">Имя</label>
+                            <input id="admin-create-name" type="text" @bind="_createName" disabled="@_busy" autocomplete="off" />
+                            @if (_createNameError is not null)
+                            {
+                                <span class="field-error" role="alert">@_createNameError</span>
+                            }
+                        </div>
+                        <div class="field @(_createPasswordError is not null ? "has-error" : string.Empty)">
+                            <label for="admin-create-password">Пароль</label>
+                            <input id="admin-create-password" type="password" @bind="_createPassword" disabled="@_busy" autocomplete="new-password" />
+                            <span class="field-hint">Не короче @AdminUsersPolicy.PasswordMin символов.</span>
+                            @if (_createPasswordError is not null)
+                            {
+                                <span class="field-error" role="alert">@_createPasswordError</span>
+                            }
+                        </div>
+                        <div class="field @(_createRoleError is not null ? "has-error" : string.Empty)">
+                            <label for="admin-create-role">Роль</label>
+                            <span class="select-wrap">
+                                <select id="admin-create-role" class="select" @bind="_createRole" disabled="@_busy">
+                                    <option value="@AdminUsersPolicy.OperatorRole">@AdminUsersPolicy.OperatorRoleLabel</option>
+                                    <option value="@AdminUsersPolicy.AdminRole">@AdminUsersPolicy.AdminRoleLabel</option>
+                                </select>
+                            </span>
+                            @if (_createRoleError is not null)
+                            {
+                                <span class="field-error" role="alert">@_createRoleError</span>
+                            }
+                        </div>
+                        <div class="admin-lunch-row">
+                            <div class="field @(_createLunchStartError is not null ? "has-error" : string.Empty)">
+                                <label for="admin-create-lunch-start">Начало обеда</label>
+                                <input id="admin-create-lunch-start" type="time" step="60" value="@_createLunchStart" @onchange="OnCreateLunchStartChanged" disabled="@_busy" />
+                                @if (_createLunchStartError is not null)
+                                {
+                                    <span class="field-error" role="alert">@_createLunchStartError</span>
+                                }
+                            </div>
+                            <div class="field @(_createLunchEndError is not null ? "has-error" : string.Empty)">
+                                <label for="admin-create-lunch-end">Конец обеда</label>
+                                <input id="admin-create-lunch-end" type="time" step="60" value="@_createLunchEnd" @onchange="OnCreateLunchEndChanged" disabled="@_busy" />
+                                @if (_createLunchEndError is not null)
+                                {
+                                    <span class="field-error" role="alert">@_createLunchEndError</span>
+                                }
+                            </div>
+                        </div>
+                        <span class="field-hint">Обед необязателен: оставьте оба поля пустыми — обед не указан.</span>
+                    </div>
+                    <div class="modal-actions">
+                        <button id="admin-create-cancel" type="button" class="btn btn-outline" disabled="@_busy" @onclick="CancelForms">Отмена</button>
+                        <button id="admin-create-submit" type="button" class="btn btn-primary" disabled="@_busy" @onclick="SaveCreateAsync">
+                            @(_busy ? "Сохраняем…" : "Создать пользователя")
+                        </button>
+                    </div>
+                </div>
+            }
+
+            @if (_editing is not null)
+            {
+                <div class="admin-form" id="admin-edit-form">
+                    <h3 class="admin-form-title">Изменить пользователя <span class="admin-form-user">@_editing.Login</span></h3>
+                    @if (_editError is not null)
+                    {
+                        <div class="alert error" role="alert">@_editError</div>
+                    }
+                    <div class="form-grid">
+                        <div class="field @(_editLoginError is not null ? "has-error" : string.Empty)">
+                            <label for="admin-edit-login">Логин</label>
+                            <input id="admin-edit-login" type="text" @bind="_editLogin" disabled="@_busy" autocomplete="off" />
+                            @if (_editLoginError is not null)
+                            {
+                                <span class="field-error" role="alert">@_editLoginError</span>
+                            }
+                        </div>
+                        <div class="field @(_editNameError is not null ? "has-error" : string.Empty)">
+                            <label for="admin-edit-name">Имя</label>
+                            <input id="admin-edit-name" type="text" @bind="_editName" disabled="@_busy" autocomplete="off" />
+                            @if (_editNameError is not null)
+                            {
+                                <span class="field-error" role="alert">@_editNameError</span>
+                            }
+                        </div>
+                        <div class="field @(_editRoleError is not null ? "has-error" : string.Empty)">
+                            <label for="admin-edit-role">Роль</label>
+                            <span class="select-wrap">
+                                <select id="admin-edit-role" class="select" @bind="_editRole" disabled="@(_busy || IsEditingSelf)">
+                                    <option value="@AdminUsersPolicy.OperatorRole">@AdminUsersPolicy.OperatorRoleLabel</option>
+                                    <option value="@AdminUsersPolicy.AdminRole">@AdminUsersPolicy.AdminRoleLabel</option>
+                                </select>
+                            </span>
+                            @if (IsEditingSelf)
+                            {
+                                <span class="field-hint">Свою роль изменить нельзя.</span>
+                            }
+                            @if (_editRoleError is not null)
+                            {
+                                <span class="field-error" role="alert">@_editRoleError</span>
+                            }
+                        </div>
+                        <div class="admin-lunch-row">
+                            <div class="field @(_editLunchStartError is not null ? "has-error" : string.Empty)">
+                                <label for="admin-edit-lunch-start">Начало обеда</label>
+                                <input id="admin-edit-lunch-start" type="time" step="60" value="@_editLunchStart" @onchange="OnEditLunchStartChanged" disabled="@_busy" />
+                                @if (_editLunchStartError is not null)
+                                {
+                                    <span class="field-error" role="alert">@_editLunchStartError</span>
+                                }
+                            </div>
+                            <div class="field @(_editLunchEndError is not null ? "has-error" : string.Empty)">
+                                <label for="admin-edit-lunch-end">Конец обеда</label>
+                                <input id="admin-edit-lunch-end" type="time" step="60" value="@_editLunchEnd" @onchange="OnEditLunchEndChanged" disabled="@_busy" />
+                                @if (_editLunchEndError is not null)
+                                {
+                                    <span class="field-error" role="alert">@_editLunchEndError</span>
+                                }
+                            </div>
+                        </div>
+                        <span class="field-hint">Оставьте оба поля обеда пустыми — обед не указан.</span>
+                        <div class="field @(_editPasswordError is not null ? "has-error" : string.Empty)">
+                            <label for="admin-edit-password">Новый пароль</label>
+                            <input id="admin-edit-password" type="password" @bind="_editPassword" disabled="@_busy" placeholder="Пусто — не менять" autocomplete="new-password" />
+                            <span class="field-hint">Заполните, только если нужно сменить пароль. Не короче @AdminUsersPolicy.PasswordMin символов.</span>
+                            @if (_editPasswordError is not null)
+                            {
+                                <span class="field-error" role="alert">@_editPasswordError</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="modal-actions">
+                        <button id="admin-edit-cancel" type="button" class="btn btn-outline" disabled="@_busy" @onclick="CancelForms">Отмена</button>
+                        <button id="admin-edit-submit" type="button" class="btn btn-primary" disabled="@_busy" @onclick="SaveEditAsync">
+                            @(_busy ? "Сохраняем…" : "Сохранить")
+                        </button>
+                    </div>
+                </div>
+            }
+
+            @if (_deleteTarget is not null)
+            {
+                <div id="admin-delete-confirm" class="admin-confirm" role="alertdialog" aria-labelledby="admin-delete-title">
+                    <div class="confirm-head">
+                        <span class="confirm-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg>
+                        </span>
+                        <h3 id="admin-delete-title">Удалить пользователя @_deleteTarget.Login?</h3>
+                    </div>
+                    <p class="confirm-text">Учётная запись @_deleteTarget.Login (@_deleteTarget.Name) будет удалена безвозвратно.</p>
+                    @if (_deleteError is not null)
+                    {
+                        <div class="alert error" role="alert">@_deleteError</div>
+                    }
+                    <div class="admin-confirm-actions">
+                        <button id="admin-delete-cancel" type="button" class="btn btn-outline" disabled="@_deleting" @onclick="CancelDelete">Отмена</button>
+                        <button id="admin-delete-submit" type="button" class="btn btn-danger" disabled="@_deleting" @onclick="ConfirmDeleteAsync">@(_deleting ? "Удаляем…" : "Удалить")</button>
+                    </div>
+                </div>
+            }
+
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Логин</th>
+                            <th scope="col">Имя</th>
+                            <th scope="col">Роль</th>
+                            <th scope="col">Обед</th>
+                            <th scope="col">Создан</th>
+                            <th scope="col">Заметок</th>
+                            <th scope="col">Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in _users)
+                        {
+                            var self = AdminUsersPolicy.IsSelf(user, Session.User);
+                            var isAdmin = AdminUsersPolicy.NormalizeRole(user.Role) == AdminUsersPolicy.AdminRole;
+                            <tr id="admin-row-@user.Id" class="@(self ? "admin-row-self" : string.Empty)">
+                                <td class="admin-login">@user.Login</td>
+                                <td>@user.Name</td>
+                                <td>
+                                    <span class="role-badge @(isAdmin ? "admin" : "operator")">@AdminUsersPolicy.RoleLabel(user.Role)</span>
+                                </td>
+                                <td>@AdminUsersPolicy.LunchLabel(user.LunchStart, user.LunchEnd)</td>
+                                <td title="Дата создания">@AdminUsersPolicy.CreatedLabel(user.CreatedAt)</td>
+                                <td class="admin-notes">@user.NotesCount</td>
+                                <td>
+                                    <div class="admin-row-actions">
+                                        <button id="admin-edit-@user.Id" type="button" class="icon-btn" disabled="@(_busy || _deleting)" @onclick="() => OpenEdit(user)">Изменить</button>
+                                        @if (self)
+                                        {
+                                            <span class="admin-self-note" title="Свою учётную запись удалить нельзя">Это вы</span>
+                                        }
+                                        else
+                                        {
+                                            <button id="admin-delete-@user.Id" type="button" class="icon-btn danger" disabled="@(_busy || _deleting)" @onclick="() => AskDelete(user)">Удалить</button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                @if (_users.Count == 0)
+                {
+                    <div class="state-block compact" role="status">Пользователей пока нет.</div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    /// <summary>Закрытие панели (крестик/Escape) — MainScreen снимает панель с экрана.</summary>
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private readonly CancellationTokenSource _cts = new();
+    private volatile bool _disposed;
+
+    private IReadOnlyList<AdminUserDto> _users = Array.Empty<AdminUserDto>();
+    private bool _usersLoading = true;
+    private string? _loadError;
+    private bool _busy;
+    private bool _deleting;
+
+    // Форма создания
+    private bool _creating;
+    private string _createLogin = string.Empty;
+    private string _createName = string.Empty;
+    private string _createPassword = string.Empty;
+    private string _createRole = AdminUsersPolicy.OperatorRole;
+    private string _createLunchStart = string.Empty;
+    private string _createLunchEnd = string.Empty;
+    private string? _createError;
+    private string? _createLoginError;
+    private string? _createNameError;
+    private string? _createPasswordError;
+    private string? _createRoleError;
+    private string? _createLunchStartError;
+    private string? _createLunchEndError;
+
+    // Форма редактирования
+    private AdminUserDto? _editing;
+    private string _editLogin = string.Empty;
+    private string _editName = string.Empty;
+    private string _editRole = AdminUsersPolicy.OperatorRole;
+    private string _editLunchStart = string.Empty;
+    private string _editLunchEnd = string.Empty;
+    private string _editPassword = string.Empty;
+    private string? _editError;
+    private string? _editLoginError;
+    private string? _editNameError;
+    private string? _editPasswordError;
+    private string? _editRoleError;
+    private string? _editLunchStartError;
+    private string? _editLunchEndError;
+
+    // Подтверждение удаления (внутри панели, без второй модалки)
+    private AdminUserDto? _deleteTarget;
+    private string? _deleteError;
+
+    /// <summary>Своя учётная запись: роль менять нельзя (сервер это тоже запрещает).</summary>
+    private bool IsEditingSelf => AdminUsersPolicy.IsSelf(_editing, Session.User);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await ModalFocus.TrapAsync(JS, ModalFocus.AdminUsersModalId);
+    }
+
+    private async Task LoadAsync()
+    {
+        if (_disposed) return;
+        _usersLoading = true;
+        _loadError = null;
+        try
+        {
+            var users = await Api.GetUsersAsync(_cts.Token);
+            if (_disposed) return;
+            _users = users ?? Array.Empty<AdminUserDto>();
+            _loadError = null;
+        }
+        catch (OperationCanceledException) when (_disposed || _cts.IsCancellationRequested) { }
+        catch (ObjectDisposedException) { }
+        catch (Exception ex)
+        {
+            if (_disposed) return;
+            _loadError = AdminUsersPolicy.DescribeError(ex, "Не удалось загрузить пользователей.");
+        }
+        finally
+        {
+            if (!_disposed) _usersLoading = false;
+        }
+    }
+
+    private void OpenCreate()
+    {
+        if (_disposed || _busy || _deleting || _creating || _editing is not null) return;
+        _creating = true;
+        _deleteTarget = null;
+        _deleteError = null;
+        _createLogin = string.Empty;
+        _createName = string.Empty;
+        _createPassword = string.Empty;
+        _createRole = AdminUsersPolicy.OperatorRole;
+        _createLunchStart = string.Empty;
+        _createLunchEnd = string.Empty;
+        ClearCreateErrors();
+    }
+
+    private void OpenEdit(AdminUserDto user)
+    {
+        if (_disposed || _busy || _deleting) return;
+        _editing = user;
+        _creating = false;
+        _deleteTarget = null;
+        _deleteError = null;
+        _editLogin = user.Login;
+        _editName = user.Name;
+        _editRole = AdminUsersPolicy.NormalizeRole(user.Role);
+        _editLunchStart = user.LunchStart ?? string.Empty;
+        _editLunchEnd = user.LunchEnd ?? string.Empty;
+        _editPassword = string.Empty;
+        ClearEditErrors();
+    }
+
+    private void CancelForms()
+    {
+        if (_disposed || _busy || _deleting) return;
+        _creating = false;
+        _editing = null;
+        ClearCreateErrors();
+        ClearEditErrors();
+    }
+
+    private void OnCreateLunchStartChanged(ChangeEventArgs e)
+    {
+        _createLunchStart = LunchSchedule.NormalizeInput(e.Value?.ToString());
+        _createLunchStartError = null;
+    }
+
+    private void OnCreateLunchEndChanged(ChangeEventArgs e)
+    {
+        _createLunchEnd = LunchSchedule.NormalizeInput(e.Value?.ToString());
+        _createLunchEndError = null;
+    }
+
+    private void OnEditLunchStartChanged(ChangeEventArgs e)
+    {
+        _editLunchStart = LunchSchedule.NormalizeInput(e.Value?.ToString());
+        _editLunchStartError = null;
+    }
+
+    private void OnEditLunchEndChanged(ChangeEventArgs e)
+    {
+        _editLunchEnd = LunchSchedule.NormalizeInput(e.Value?.ToString());
+        _editLunchEndError = null;
+    }
+
+    private void ClearCreateErrors()
+    {
+        _createError = null;
+        _createLoginError = null;
+        _createNameError = null;
+        _createPasswordError = null;
+        _createRoleError = null;
+        _createLunchStartError = null;
+        _createLunchEndError = null;
+    }
+
+    private void ClearEditErrors()
+    {
+        _editError = null;
+        _editLoginError = null;
+        _editNameError = null;
+        _editPasswordError = null;
+        _editRoleError = null;
+        _editLunchStartError = null;
+        _editLunchEndError = null;
+    }
+
+    private async Task SaveCreateAsync()
+    {
+        if (_busy || _deleting || _disposed || !_creating) return;
+        var validation = AdminUsersPolicy.ValidateCreate(_createLogin, _createName, _createPassword, _createRole, _createLunchStart, _createLunchEnd);
+        ApplyCreateErrors(validation);
+        _createError = null;
+        if (!validation.IsValid) return;
+
+        // Обед: оба поля пустые — null/null (обед не указан), иначе нормализованные "HH:mm".
+        var lunch = LunchSchedule.Validate(_createLunchStart, _createLunchEnd);
+        var request = new AdminUserCreateRequest(
+            _createLogin.Trim(),
+            _createPassword,
+            _createName.Trim(),
+            AdminUsersPolicy.NormalizeRole(_createRole),
+            lunch.LunchStart,
+            lunch.LunchEnd);
+
+        _busy = true;
+        try
+        {
+            await Api.CreateUserAsync(request, _cts.Token);
+            if (_disposed) return;
+        }
+        catch (OperationCanceledException) when (_disposed || _cts.IsCancellationRequested) { return; }
+        catch (ObjectDisposedException) { return; }
+        catch (Exception ex)
+        {
+            if (_disposed) return;
+            ApplyCreateServerErrors(ex);
+            _createError = AdminUsersPolicy.DescribeError(ex, "Не удалось создать пользователя.");
+            return;
+        }
+        finally
+        {
+            if (!_disposed) _busy = false;
+        }
+
+        _creating = false;
+        ClearCreateErrors();
+        await LoadAsync();
+    }
+
+    private async Task SaveEditAsync()
+    {
+        var target = _editing;
+        if (_busy || _deleting || _disposed || target is null) return;
+        var validation = AdminUsersPolicy.ValidateUpdate(_editLogin, _editName, _editRole, _editLunchStart, _editLunchEnd, _editPassword);
+        ApplyEditErrors(validation);
+        _editError = null;
+        if (!validation.IsValid) return;
+
+        var lunch = LunchSchedule.Validate(_editLunchStart, _editLunchEnd);
+        // Роль своей учётной записи не меняем даже программно (select заблокирован): отправляем исходную.
+        var role = IsEditingSelf ? AdminUsersPolicy.NormalizeRole(target.Role) : AdminUsersPolicy.NormalizeRole(_editRole);
+        // Пустой «Новый пароль» — пароль не меняем (null).
+        var newPassword = string.IsNullOrEmpty(_editPassword) ? null : _editPassword;
+        var request = new AdminUserUpdateRequest(
+            _editLogin.Trim(),
+            _editName.Trim(),
+            role,
+            lunch.LunchStart,
+            lunch.LunchEnd,
+            newPassword);
+
+        _busy = true;
+        try
+        {
+            await Api.UpdateUserAsync(target.Id, request, _cts.Token);
+            if (_disposed) return;
+        }
+        catch (OperationCanceledException) when (_disposed || _cts.IsCancellationRequested) { return; }
+        catch (ObjectDisposedException) { return; }
+        catch (Exception ex)
+        {
+            if (_disposed) return;
+            ApplyEditServerErrors(ex);
+            _editError = AdminUsersPolicy.DescribeError(ex, "Не удалось сохранить пользователя.");
+            return;
+        }
+        finally
+        {
+            if (!_disposed) _busy = false;
+        }
+
+        _editing = null;
+        ClearEditErrors();
+        await LoadAsync();
+    }
+
+    private void AskDelete(AdminUserDto user)
+    {
+        if (_disposed || _busy || _deleting) return;
+        if (AdminUsersPolicy.IsSelf(user, Session.User)) return; // свою учётную запись удалить нельзя
+        _deleteTarget = user;
+        _deleteError = null;
+        _creating = false;
+        _editing = null;
+    }
+
+    private void CancelDelete()
+    {
+        if (_deleting || _disposed) return;
+        _deleteTarget = null;
+        _deleteError = null;
+    }
+
+    private async Task ConfirmDeleteAsync()
+    {
+        var target = _deleteTarget;
+        if (target is null || _deleting || _busy || _disposed) return;
+        if (AdminUsersPolicy.IsSelf(target, Session.User)) return;
+
+        _deleting = true;
+        _deleteError = null;
+        try
+        {
+            await Api.DeleteUserAsync(target.Id, _cts.Token);
+            if (_disposed) return;
+        }
+        catch (OperationCanceledException) when (_disposed || _cts.IsCancellationRequested) { return; }
+        catch (ObjectDisposedException) { return; }
+        catch (Exception ex)
+        {
+            if (_disposed) return;
+            _deleteError = AdminUsersPolicy.DescribeError(ex, "Не удалось удалить пользователя.");
+            return;
+        }
+        finally
+        {
+            if (!_disposed) _deleting = false;
+        }
+
+        _deleteTarget = null;
+        await LoadAsync();
+    }
+
+    private void ApplyCreateErrors(AdminUserValidation validation)
+    {
+        _createLoginError = validation.LoginError;
+        _createNameError = validation.NameError;
+        _createPasswordError = validation.PasswordError;
+        _createRoleError = validation.RoleError;
+        _createLunchStartError = validation.LunchStartError;
+        _createLunchEndError = validation.LunchEndError;
+    }
+
+    private void ApplyEditErrors(AdminUserValidation validation)
+    {
+        _editLoginError = validation.LoginError;
+        _editNameError = validation.NameError;
+        _editPasswordError = validation.PasswordError;
+        _editRoleError = validation.RoleError;
+        _editLunchStartError = validation.LunchStartError;
+        _editLunchEndError = validation.LunchEndError;
+    }
+
+    private void ApplyCreateServerErrors(Exception exception)
+    {
+        var errors = AdminUsersPolicy.ReadApiErrors(ApiProblem.ReadErrors(exception), updating: false);
+        _createLoginError = errors.LoginError ?? _createLoginError;
+        _createNameError = errors.NameError ?? _createNameError;
+        _createPasswordError = errors.PasswordError ?? _createPasswordError;
+        _createRoleError = errors.RoleError ?? _createRoleError;
+        _createLunchStartError = errors.LunchStartError ?? _createLunchStartError;
+        _createLunchEndError = errors.LunchEndError ?? _createLunchEndError;
+    }
+
+    private void ApplyEditServerErrors(Exception exception)
+    {
+        var errors = AdminUsersPolicy.ReadApiErrors(ApiProblem.ReadErrors(exception), updating: true);
+        _editLoginError = errors.LoginError ?? _editLoginError;
+        _editNameError = errors.NameError ?? _editNameError;
+        _editPasswordError = errors.PasswordError ?? _editPasswordError;
+        _editRoleError = errors.RoleError ?? _editRoleError;
+        _editLunchStartError = errors.LunchStartError ?? _editLunchStartError;
+        _editLunchEndError = errors.LunchEndError ?? _editLunchEndError;
+    }
+
+    private async Task CloseAsync()
+    {
+        if (_busy || _deleting || _disposed) return;
+        await OnClose.InvokeAsync();
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key != "Escape" || _busy || _deleting || _disposed) return;
+        if (_deleteTarget is not null)
+        {
+            // Сначала закрываем подтверждение удаления, панель — следующим Escape.
+            CancelDelete();
+            return;
+        }
+        await OnClose.InvokeAsync();
+    }
+
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        _ = ModalFocus.ReleaseAsync(JS, ModalFocus.AdminUsersModalId);
+        try { _cts.Cancel(); } catch (ObjectDisposedException) { }
+        _cts.Dispose();
+    }
+}

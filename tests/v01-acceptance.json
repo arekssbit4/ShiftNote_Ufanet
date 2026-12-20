@@ -1,0 +1,182 @@
+{
+  "audit": "Test Auditor — independent verification of ShiftNote backend snapshot v0.1 candidate",
+  "date_utc": "2026-12-18",
+  "snapshot": "D:\\ShiftNote\\.worktrees\\audit (review/stage-0-tests @ cc7993a, copied from core, audit-local test fixes applied)",
+  "verdict": "NOT READY — snapshot is testable offline (137 passed / 0 failed / 8 skipped after audit fixes), but defects in delivered tests and security/design questions are open, and MySQL paths are unverified",
+  "commands": [
+    {
+      "command": "dotnet build api/ShiftNote.sln",
+      "result": "Build succeeded, 0 warnings, 0 errors"
+    },
+    {
+      "command": "dotnet test tests/api/ShiftNote.Api.Tests.csproj",
+      "result_as_delivered": "Build failed: CS1705 (ShiftNote.Api uses Microsoft.EntityFrameworkCore 8.0.11, test project resolved 8.0.2)",
+      "result_after_audit_fixes": "Passed: 137, Failed: 0, Skipped: 8, Total: 145"
+    },
+    {
+      "command": "first run after csproj alignment, before fixing delivered tests",
+      "result": "Failed: 9 (8 pre-existing tests + 1 audit test pinning malformed-JSON contract), Passed: 128, Skipped: 8, Total: 145"
+    },
+    {
+      "command": "env without Jwt__Key: dotnet ShiftNote.Api.dll --urls http://127.0.0.1:59319 --contentRoot api/ShiftNote.Api",
+      "result": "GET /health -> 500, POST /api/auth/refresh -> 500 problem+json, GET /api/notes (garbage bearer) -> 500; log: InvalidOperationException 'Не задан Jwt:Key' at JwtOptions.FromConfiguration (JwtOptions.cs:16) via Program.cs:11. Own PID stopped via taskkill, port free"
+    }
+  ],
+  "test_counts_breakdown": {
+    "passed": 137,
+    "failed": 0,
+    "skipped": 8,
+    "note": "skipped = MySQL integration only (4 delivered + 4 added by audit); skipped is NOT passed"
+  },
+  "scenarios": [
+    {
+      "id": "AUTH-JWT-EXP",
+      "expect": "expired access JWT -> 401 problem+json; not-yet-valid JWT -> 401",
+      "evidence": "AuthTokenTests.Expired_access_token_is_rejected (unit, fixed clock); JwtAndValidationPipelineTests.Expired_service_token_is_rejected_with_401_problem; Not_yet_valid_token_is_rejected_with_401_problem — PASS",
+      "status": "verified_offline"
+    },
+    {
+      "id": "AUTH-JWT-CLAIMS",
+      "expect": "token keeps sub/unique_name/name (MapInboundClaims=false); owner claim sub is positive int; missing/zero/negative/non-numeric/overflow sub -> 401 before validation",
+      "evidence": "AuthTokenTests.Access_token_contains_owner_claims_and_expires_in_configured_time (fixed: real clock + MapInboundClaims=false); JwtAndValidationPipelineTests.Token_without_valid_owner_claim_is_rejected_before_validation (6 cases); Service_issued_token_passes_auth_owner_claim_and_reaches_query_validation (400 on bad query, not 401) — PASS",
+      "status": "verified_offline"
+    },
+    {
+      "id": "AUTH-PROTECTED-PATHS",
+      "expect": "all /api/notes* routes without/with garbage/foreign-key token -> 401 problem+json; /api/auth/* and /health are anonymous",
+      "evidence": "ApiPipelineTests.Notes_endpoints_require_token (6 routes), Garbage_bearer_token_is_rejected_with_problem_details, Token_signed_with_unknown_key_is_rejected, Health_returns_ok_without_database; JwtAndValidationPipelineTests.Auth_endpoints_are_anonymous_and_validate_body_before_database — PASS",
+      "status": "verified_offline"
+    },
+    {
+      "id": "AUTH-REFRESH-ROTATION",
+      "expect": "refresh returns new token; old refresh rejected; reuse revokes all active tokens of user; logout revokes presented token; expired refresh rejected; only SHA-256 hash stored",
+      "evidence": "MySqlIntegrationTests.Register_login_refresh_rotation_and_logout; RefreshSecurityIntegrationTests.{Reuse_of_rotated_token_revokes_all_active_sessions_of_user, Logout_revokes_only_presented_token_but_late_reuse_kills_all_sessions, Expired_refresh_token_is_rejected}; RefreshTokenCodec unit tests — SKIPPED (no SHIFTNOTE_TEST_CONNECTION)",
+      "status": "blocked_mysql"
+    },
+    {
+      "id": "AUTH-REFRESH-RACE",
+      "expect": "4 concurrent refreshes with one token -> exactly one 200, three 401",
+      "evidence": "RefreshSecurityIntegrationTests.Refresh_race_with_same_token_has_exactly_one_winner — SKIPPED (no SHIFTNOTE_TEST_CONNECTION)",
+      "status": "blocked_mysql"
+    },
+    {
+      "id": "OWNER-ISOLATION",
+      "expect": "A cannot list/read/update/delete/remind B notes (404 for foreign ids); owner filter in queries excludes other owners' overdue notes",
+      "evidence": "NoteQueriesTests.Apply_returns_only_notes_of_owner, Apply_overdue_excludes_other_owners_overdue_notes — PASS (in-memory LINQ, NOT MySQL); HTTP-level owner isolation in MySqlIntegrationTests.Notes_crud_is_owner_scoped_and_foreign_ids_return_404 — SKIPPED",
+      "status": "partial_inmemory_only"
+    },
+    {
+      "id": "VALIDATION-UTF8-PASSWORD",
+      "expect": "password 8+ chars; >72 UTF-8 bytes rejected; 72 bytes accepted; login/name limits enforced; problem+json with field errors",
+      "evidence": "JwtAndValidationPipelineTests.Register_validation_rejects_bad_fields_before_database (5 cases), Register_validation_rejects_utf8_password_over_72_bytes (37 Cyrillic = 74 bytes -> 400), Register_accepts_utf8_password_at_72_byte_boundary_and_fails_only_at_database (36 Cyrillic = 72 bytes -> passes validation, 500 only because DB port is closed) — PASS",
+      "status": "verified_offline"
+    },
+    {
+      "id": "VALIDATION-NOTES",
+      "expect": "bad ticketNo/subscriberName/phone/text/tag/status/remindAt -> 400 problem+json with field key; null body -> 400 body",
+      "evidence": "NoteRulesTests (30+ cases); JwtAndValidationPipelineTests.Notes_create_validation_rejects_bad_payload_before_database (8 cases), Notes_create_with_null_body_returns_400_body_error — PASS",
+      "status": "verified_offline"
+    },
+    {
+      "id": "TIME-UTC-OVERDUE",
+      "expect": "remindAt with non-zero offset compared and stored in UTC; overdue strict (remindAt < now), Kind-agnostic for MySQL DATETIME; DTO uses +00:00",
+      "evidence": "NoteRulesTests.IsOverdue_true_only_for_pending_with_past_time; UtcReminderTests (7 tests: wall-clock-future/past-UTC rejected, offset normalized to UTC Kind, boundary -1 tick, Unspecified kind); MySqlIntegrationTests DTO offset assertion — unit PASS, MySQL overdue part SKIPPED",
+      "status": "partial_inmemory_only"
+    },
+    {
+      "id": "ERROR-CONTRACT",
+      "expect": "malformed JSON -> 400 problem+json",
+      "evidence": "Observed: 400 with empty body and Content-Type null (JwtAndValidationPipelineTests.Malformed_json_body_returns_400_without_problem_details_contract pins observed behaviour) — DEFECT (minor)",
+      "status": "defect"
+    },
+    {
+      "id": "STARTUP-CONFIG",
+      "expect": "missing Jwt:Key -> fail fast at startup",
+      "evidence": "Observed live: app starts, every route including /health returns 500 until Jwt:Key is set — DEFECT (medium)",
+      "status": "defect"
+    }
+  ],
+  "defects_found_in_delivered_snapshot": [
+    {
+      "severity": "high",
+      "path": "tests/api/ShiftNote.Api.Tests.csproj:10-16",
+      "summary": "Test project does not build: CS1705. Api compiles against EF Core 8.0.11 (via PrivateAssets=all Design package, api/ShiftNote.Api/ShiftNote.Api.csproj:12-15), test project resolves EF Core 8.0.2 transitively from Pomelo 8.0.2. Fix applied in audit copy: explicit Microsoft.EntityFrameworkCore and .Relational 8.0.11 references."
+    },
+    {
+      "severity": "high",
+      "path": "tests/api/Domain/NoteQueriesTests.cs:66-69,110-114",
+      "summary": "Wrong expected orders: actual [4,3,2,1] (new), [4,2,1] (open), [3,4,1,2] (remind) follow from Sample() createdOffsetMinutes and OrderBy rules in NoteQueries.cs:63-68. 6 test cases failed on unmodified code. Expectations corrected in audit copy."
+    },
+    {
+      "severity": "high",
+      "path": "tests/api/Auth/AuthTokenTests.cs:47-61",
+      "summary": "Two bugs in one test: (1) validates token issued at fixed Now=2026-12-18T12:00Z against real clock -> SecurityTokenExpiredException after 12:15Z; (2) raw JwtSecurityTokenHandler maps inbound claims by default, so FindFirstValue(\"sub\") is null while production sets MapInboundClaims=false (JwtTokenService.cs:58). Fixed in audit copy: real UtcNow + MapInboundClaims=false."
+    },
+    {
+      "severity": "medium",
+      "path": "tests/api/Domain/NoteRulesTests.cs:139-140",
+      "summary": "Test throws ArgumentException: new DateTimeOffset(Utc-kind DateTime, +03:00) is illegal. Fixed in audit copy with DateTime.SpecifyKind(..., Unspecified)."
+    },
+    {
+      "severity": "medium",
+      "path": "tests/api/Integration/MySqlIntegrationTests.cs:242-245",
+      "summary": "Potential flaky assertion: Assert.Equal(future, created.RemindAt) compares 100-ns DateTime ticks against MySQL DATETIME(6) (microseconds). Fixed in audit copy by truncating to microseconds."
+    },
+    {
+      "severity": "medium",
+      "path": "api/ShiftNote.Api/Program.cs:11,14-15 (and JwtOptions.cs:16)",
+      "summary": "Missing Jwt:Key is not fail-fast: app starts and logs 'Application started', then every request including /health returns 500 problem+json. Verified live on port 59319."
+    },
+    {
+      "severity": "low",
+      "path": "api/ShiftNote.Api/Infrastructure/ErrorHandlingMiddleware.cs + Program.cs:29",
+      "summary": "Malformed JSON body returns 400 with empty body and no Content-Type instead of application/problem+json, unlike all other errors."
+    },
+    {
+      "severity": "design-question",
+      "path": "api/ShiftNote.Api/Auth/AuthService.cs:86-94",
+      "summary": "Any re-presentation of a revoked refresh token (including after explicit logout, or a late duplicate in a parallel refresh) revokes ALL active refresh tokens of the user, killing other sessions. Logout itself revokes only the presented token (AuthService.cs:120-122). Needs lead decision; test Logout_revokes_only_presented_token_but_late_reuse_kills_all_sessions pins current behavior."
+    },
+    {
+      "severity": "design-question",
+      "path": "api/ShiftNote.Api/Auth/AuthService.cs:99-104",
+      "summary": "Race loser (claimed != 1) does not revoke the family, while a slightly later duplicate hits the reuse branch and does. Outcome for concurrent duplicate refresh depends on scheduling."
+    },
+    {
+      "severity": "note",
+      "path": "api/ShiftNote.Api/Auth/JwtTokenService.cs:24-41",
+      "summary": "Access JWT has no jti/denylist: after logout an already issued access token remains valid until exp (default 15 min). Acceptable for short-JWT design, must be reflected in DoD wording."
+    },
+    {
+      "severity": "note",
+      "path": "api/ShiftNote.Api/Program.cs:23",
+      "summary": "MySqlServerVersion pinned to 8.0.36 while target server is MySQL 8.4; compatibility not verified (no test connection)."
+    }
+  ],
+  "files_added_in_audit_snapshot_tests_only": [
+    "tests/api/Api/JwtAndValidationPipelineTests.cs (27 cases)",
+    "tests/api/Integration/RefreshSecurityIntegrationTests.cs (4 SkippableFacts, skipped without SHIFTNOTE_TEST_CONNECTION)",
+    "tests/api/Domain/UtcReminderTests.cs (7 cases)",
+    "tests/v01-acceptance.json (this file)"
+  ],
+  "files_modified_in_audit_snapshot_tests_only": [
+    "tests/api/ShiftNote.Api.Tests.csproj",
+    "tests/api/Api/ApiPipelineTests.cs (TestJwtKey public; pipeline connection string points to closed port 1, db name shiftnote_test)",
+    "tests/api/Auth/AuthTokenTests.cs",
+    "tests/api/Domain/NoteQueriesTests.cs",
+    "tests/api/Domain/NoteRulesTests.cs",
+    "tests/api/Integration/MySqlIntegrationTests.cs"
+  ],
+  "not_verified": [
+    "No MySQL test connection: SHIFTNOTE_TEST_CONNECTION is not set and nothing listens on port 3306; all 8 MySQL integration tests are Skipped, not Passed",
+    "Owner isolation at HTTP/SQL level, refresh rotation/race/reuse/logout/expiry against MySQL, DB-level hash storage, MySQL UTC/overdue behaviour, EF migration application and db/schema.sql equivalence with migration are NOT verified",
+    "MySQL 8.4 with MySqlServerVersion 8.0.36 (Pomelo 8.0.2) compatibility",
+    "Client Host/UI not re-checked in this pass (backend snapshot only)",
+    "Access token lifetime server-side invalidation on logout (no denylist by design)"
+  ],
+  "blockers": [
+    "Separate MySQL test database with 'test' in its name and credentials in SHIFTNOTE_TEST_CONNECTION is required to un-skip and actually run the 8 integration tests",
+    "Lead decision required on family-wide revocation on reuse-after-logout and race semantics (AuthService.cs:86-104)",
+    "Fail-fast Jwt:Key validation at startup (Program.cs:11)"
+  ]
+}

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800"><defs><filter id="sh-sm" x="-30%" y="-30%" width="160%" height="180%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.4" flood-color="rgb(16,24,40)" flood-opacity="0.08"/></filter><filter id="sh-md" x="-40%" y="-40%" width="180%" height="200%"><feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="rgb(16,24,40)" flood-opacity="0.13"/></filter><filter id="sh-lg" x="-50%" y="-50%" width="200%" height="220%"><feDropShadow dx="0" dy="24" stdDeviation="26" flood-color="rgb(16,24,40)" flood-opacity="0.20"/></filter><filter id="sh-pop" x="-50%" y="-50%" width="200%" height="230%"><feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="rgb(16,24,40)" flood-opacity="0.13"/></filter></defs><rect x="0" y="0" width="1280" height="800" fill="#F3F4F8"/><rect x="0.0" y="0.0" width="1280.0" height="40.0" fill="#FFFFFF"/>
+<rect x="0.0" y="39.0" width="1280.0" height="1.0" fill="#E3E6ED"/>
+<rect x="14.0" y="10.0" width="20.0" height="20.0" rx="6.0" fill="#F26A00"/><rect x="14.0" y="10.0" width="20.0" height="10.0" rx="6.0" fill="#FFFFFF" fill-opacity="0.12"/><g transform="translate(18.00 14.00) scale(0.5000)" fill="none" stroke="#1E1205" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="7" rx="1.5"/><rect x="17" y="13" width="4" height="7" rx="1.5"/><path d="M12 6l-2 4h3l-2 4"/></g>
+<text x="42.0" y="24.3" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif" font-size="12" font-weight="600" fill="#3A4252">ShiftNote</text>
+<text x="118.0" y="24.3" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif" font-size="12" font-weight="400" fill="#99A1B3">— Уфанет</text>
+<g transform="translate(1157.00 12.00) scale(0.6667)" fill="none" stroke="#69728A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></g>
+<g transform="translate(1203.00 12.00) scale(0.6667)" fill="none" stroke="#69728A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="13" height="13" rx="2"/></g>
+<g transform="translate(1249.00 12.00) scale(0.6667)" fill="none" stroke="#3A4252" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></g>
+<defs><linearGradient id="authGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF7EF"/><stop offset="1" stop-color="#FFE4CC"/></linearGradient><clipPath id="authClip"><rect x="0" y="40" width="500" height="760"/></clipPath></defs>
+<rect x="0.0" y="40.0" width="500.0" height="760.0" fill="url(#authGrad)"/>
+<g clip-path="url(#authClip)">
+<circle cx="432.0" cy="148.0" r="152.0" fill="none" fill-opacity="0.2" stroke="#F26A00" stroke-width="1.5"/>
+<circle cx="432.0" cy="148.0" r="98.0" fill="none" fill-opacity="0.16" stroke="#F26A00" stroke-width="1.5"/>
+<circle cx="56.0" cy="748.0" r="196.0" fill="#F26A00" fill-opacity="0.07"/>
+<circle cx="430.0" cy="664.0" r="48.0" fill="#F26A00" fill-opacity="0.08"/>
+</g>
+<rect x="500.0" y="40.0" width="1.0" height="760.0" fill="#E3E6ED"/>
+<rect x="48.0" y="208.0" width="56.0" height="56.0" rx="16.0" fill="#F26A00"/><rect x="48.0" y="208.0" width="56.0" height="28.0" rx="16.0" fill="#FFFFFF" fill-opacity="0.12"/><g transform="translate(59.20 219.20) scale(1.4000)" fill="none" stroke="#1E1205" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="7" rx="1.5"/><rect x="17" y="13" width="4" height="7" rx="1.5"/><path d="M12 6l-2 4h3l-2 4"/></g>
+<text x="48.0" y="322.0" font-family="'Segoe UI Variable Display','Segoe UI',system-ui,-apple-system,sans-serif" font-size="40" font-weight="700" fill="#131822">ShiftNote</text>
+<text x="48.0" y="356.0" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif" font-size="16" font-weight="600" fill="#3A4252">Журнал оператора · Уфанет</text>
+<text x="48.0" y="392.0" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif" font-size="14.5" font-weight="400" fill="#69728A">Заметки, теги, перезвоны и обед — в одном окне.</text>
+<text x="48.0" y="756.0" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif" font-size="12.5" font-weight="400" fill="#99A1B3">ShiftNote для АО «Уфанет»</text>
+<text x="694.0" y="187.0" font-family="'Segoe UI Variable Display','Segoe UI',system-ui,-apple-system,sans-serif" font-size="27" font-weight="700" fill="#131822">Регистрация</text>
+<text x="694.0" y="216.5" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif" font-size="14" font-weight="400" fill="#69728A">Новый аккаунт оператора: логин (табельный номер или</text>
+<text x="694.0" y="237.5" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif" font-size="14" font-weight="400" fill="#69728A">ник), пароль и имя.</text>
+<rect x="694.0" y="265.0" width="392.0" height="42.0" rx="12.0" fill="#F1F3F7" stroke="#E3E6ED" stroke-width="1"/>
+<text x="794.0" y="291.0" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif" font-size="14" font-weight="500" fill="#69728A" text-anchor="middle">Вход</text>
+<rect x="890.0" y="269.0" width="192.0" height="34.0" rx="9.0" fill="#FFFFFF" stroke="#E3E6ED" stroke-width="1" filter="url(#sh-sm)"/>
+<text x="986.0" y="291.0" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif" font-size="14" font-weight="600" fill="#BC4C00" text-anchor="middle">Регистрация</text>
+<rect x="694.0" y="325.0" width="392.0" height="44.0" rx="12.0" fill="#FDECEC" stroke="#F3B3B3" stroke-width="1"/>
+<g transform="translate(708.00 339.00) scale(0.6667)" fill="none" stroke="#B42323" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V13"/><path d="M12 16.3v.4"/></g>
+<text x="732.0" y="351.8" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif" font-size="13.5" font-weight="500" fill="#B42323">Логин уже занят.</text>
+<text x="694.0" y="394.2" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif" font-size="12.5" font-weight="600" fill="#3A4252">Логин</text>
+<rect x="694.0" y="401.0" width="392.0" height="42.0" rx="10.0" fill="#FFFFFF" stroke="#D1D6E0" stroke-width="1"/>
+<text x="708.0" y="427.0" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif" font-size="14" font-weight="400" fill="#131822">operator_01</text>
+<text x="694.0" y="468.2" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif" font-size="12.5" font-weight="600" fill="#3A4252">Имя</text>
+<rect x="694.0" y="475.0" width="392.0" height="42.0" rx="10.0" fill="#FFFFFF" stroke="#D1D6E0" stroke-width="1"/>
+<text x="708.0" y="501.0" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif" font-size="14" font-weight="400" fill="#131822">Тестовый Оператор</text>
+<text x="694.0" y="542.2" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif" font-size="12.5" font-weight="600" fill="#3A4252">Пароль</text>
+<rect x="694.0" y="549.0" width="392.0" height="42.0" rx="10.0" fill="#FFFFFF" stroke="#D1D6E0" stroke-width="1"/>
+<text x="706.0" y="577.0" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif" font-size="9" font-weight="700" fill="#3A4252" letter-spacing="3.2">••••••••••••</text>
+<rect x="694.0" y="601.0" width="392.0" height="46.0" rx="10.0" fill="#FAC094"/>
+<text x="809.0" y="629.3" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif" font-size="15" font-weight="600" fill="#A09B96">Зарегистрироваться</text>
+<text x="890.0" y="677.4" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif" font-size="12.5" font-weight="400" fill="#99A1B3" text-anchor="middle">ShiftNote для АО «Уфанет»</text></svg>

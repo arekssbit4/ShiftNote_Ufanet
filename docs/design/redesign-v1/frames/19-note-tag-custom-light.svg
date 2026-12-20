@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800"><defs><filter id="sh-sm" x="-30%" y="-30%" width="160%" height="180%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.4" flood-color="rgb(16,24,40)" flood-opacity="0.08"/></filter><filter id="sh-md" x="-40%" y="-40%" width="180%" height="200%"><feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="rgb(16,24,40)" flood-opacity="0.13"/></filter><filter id="sh-lg" x="-50%" y="-50%" width="200%" height="220%"><feDropShadow dx="0" dy="24" stdDeviation="26" flood-color="rgb(16,24,40)" flood-opacity="0.20"/></filter><filter id="sh-pop" x="-50%" y="-50%" width="200%" height="230%"><feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="rgb(16,24,40)" flood-opacity="0.13"/></filter></defs><rect x="0" y="0" width="1280" height="800" fill="#F3F4F8"/><rect x="0.0" y="40.0" width="1280.0" height="760.0" fill="#0E1420" fill-opacity="0.36"/>
+<rect x="310.0" y="146.0" width="660.0" height="548.0" rx="20.0" fill="#FFFFFF" filter="url(#sh-lg)"/><rect x="310.5" y="146.5" width="659.0" height="547.0" rx="19.5" fill="none" stroke="#D1D6E0" stroke-width="1"/>
+<text x="334.0" y="184.0" font-family="'Segoe UI Variable Display','Segoe UI',system-ui,-apple-system,sans-serif" font-size="18" font-weight="700" fill="#131822">Новая заметка</text>
+<g transform="translate(926.00 170.00) scale(0.6667)" fill="none" stroke="#69728A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></g>
+<text x="334.0" y="213.2" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif" font-size="12.5" font-weight="600" fill="#3A4252">№ заявки</text>
+<rect x="334.0" y="220.0" width="612.0" height="40.0" rx="10.0" fill="#F1F3F7" stroke="#E3E6ED" stroke-width="1"/>
+<text x="348.0" y="245.0" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif" font-size="14" font-weight="400" fill="#99A1B3">Присваивается автоматически</text>
+<text x="334.0" y="277.0" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif" font-size="12" font-weight="400" fill="#69728A">№ заявки присваивается автоматически: 1, 2, 3…</text>
+<text x="334.0" y="305.2" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif" font-size="12.5" font-weight="600" fill="#3A4252">Тег</text>
+<rect x="334.0" y="312.0" width="472.0" height="40.0" rx="10.0" fill="#FFFFFF" stroke="#D1D6E0" stroke-width="1"/>
+<circle cx="352.0" cy="332.0" r="4.0" fill="#3B82F6"/>
+<text x="364.0" y="337.0" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif" font-size="14" font-weight="400" fill="#131822">Настройка</text>
+<g transform="translate(776.00 324.00) scale(0.6667)" fill="none" stroke="#69728A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></g>
+<rect x="816.0" y="312.0" width="130.0" height="40.0" rx="10.0" fill="#FFFFFF" stroke="#D1D6E0" stroke-width="1"/>
+<text x="856.2" y="336.8" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif" font-size="13.5" font-weight="600" fill="#131822">Скрыть</text>
+<rect x="331.0" y="373.0" width="500.0" height="46.0" rx="13.0" fill="none" stroke="#F26A00" stroke-width="2.5" stroke-opacity="0.3"/>
+<rect x="334.0" y="376.0" width="494.0" height="40.0" rx="10.0" fill="#FFFFFF" stroke="#F26A00" stroke-width="1.5"/>
+<text x="348.0" y="401.0" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif" font-size="14" font-weight="400" fill="#99A1B3">Договор</text>
+<rect x="838.0" y="376.0" width="108.0" height="40.0" rx="10.0" fill="#F26A00"/>
+<text x="863.2" y="400.8" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif" font-size="13.5" font-weight="600" fill="#1E1205">Создать</text>
+<text x="334.0" y="437.2" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif" font-size="12.5" font-weight="600" fill="#3A4252">Текст заметки</text>
+<rect x="334.0" y="444.0" width="612.0" height="104.0" rx="10.0" fill="#FFFFFF" stroke="#D1D6E0" stroke-width="1"/>
+<text x="348.0" y="472.0" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif" font-size="14" font-weight="400" fill="#131822">Перезвонить абоненту: уточнить время подключения тарифа.</text>
+<path d="M931.0 540.0l7-7M935.0 540.0l3-3" stroke="#99A1B3" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+<rect x="334.0" y="562.0" width="612.0" height="50.0" rx="14.0" fill="#F1F3F7" stroke="#E3E6ED" stroke-width="1"/>
+<rect x="350.0" y="576.0" width="38.0" height="22.0" rx="11.0" fill="#C9D0DC"/>
+<circle cx="361.0" cy="587.0" r="8.0" fill="#FFFFFF" filter="url(#sh-sm)"/>
+<text x="400.0" y="592.0" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif" font-size="14" font-weight="500" fill="#131822">Перезвонить себе</text>
+<rect x="826.0" y="630.0" width="120.0" height="40.0" rx="10.0" fill="#F26A00"/>
+<text x="856.1" y="655.0" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif" font-size="14" font-weight="600" fill="#1E1205">Создать</text>
+<rect x="710.0" y="630.0" width="108.0" height="40.0" rx="10.0" fill="#FFFFFF" stroke="#D1D6E0" stroke-width="1"/>
+<text x="738.2" y="655.0" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif" font-size="14" font-weight="600" fill="#131822">Отмена</text></svg>

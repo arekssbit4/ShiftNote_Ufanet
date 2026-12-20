@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <base href="/" />
+    <title>ShiftNote — Уфанет</title>
+</head>
+<body>
+    <div id="app"></div>
+    <script>
+        (function () {
+            var last = 0;
+            function mark() {
+                var now = Date.now();
+                if (now - last < 1000) return;
+                last = now;
+                window.__shiftnoteLastActivity = now;
+            }
+            ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'input'].forEach(function (name) {
+                window.addEventListener(name, mark, { capture: true, passive: true });
+            });
+        })();
+    </script>
+    <script src="_framework/blazor.webview.js"></script>
+</body>
+</html>

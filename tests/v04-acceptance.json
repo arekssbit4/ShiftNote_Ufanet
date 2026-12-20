@@ -1,0 +1,205 @@
+{
+  "audit": "Test Auditor — independent formal acceptance checklist for ShiftNote redesign wave v1 (UI layer + Host DWM shell, stages 1–3 + Host fixes from audit; Strict Reviewer gave APPROVE on the third pass). All facts below were re-verified by the auditor on the working-tree snapshot; no git commit/push, working DB `shiftnote` not touched, MySQL tests were NOT run (SHIFTNOTE_TEST_CONNECTION is not set in the auditor environment; credentials were not searched for, invented or printed).",
+  "date_utc": "2026-12-19",
+  "snapshot": "D:\\ShiftNote, branch docs/integrated-plan-drafts, working tree uncommitted (HEAD 81355eb). Newest redesign sources modified 13:51 (client/Host/MainForm.cs, ThemeBootScript.cs, WindowTheme.cs, tests/host/ThemeBootScriptTests.cs), docs 13:57–13:59 (readme/client.md, readme/tests.md, docs/full-plan.md, CONCEPT.md). Test builds/tests used isolated output D:\\ShiftNote\\.tmp-audit\\bin (BaseOutputPath only, BaseIntermediateOutputPath unchanged). .tmp-audit was removed after the run.",
+  "verdict": "ACCEPTED",
+  "blockers": [],
+  "commands": [
+    {
+      "command": "dotnet build client/ShiftNote.Client.sln -p:BaseOutputPath=\"D:\\ShiftNote\\.tmp-audit\\bin\\\"",
+      "result": "Build succeeded, 0 warnings, 0 errors (ShiftNote.Shared, ShiftNote.UI net8.0, ShiftNote.Client net8.0-windows; ~2.8 s)"
+    },
+    {
+      "command": "dotnet test tests/client/ShiftNote.Client.Tests.csproj -p:BaseOutputPath=\"D:\\ShiftNote\\.tmp-audit\\bin\\\"",
+      "result": "passed 253, failed 0, skipped 0, total 253"
+    },
+    {
+      "command": "dotnet test tests/host/ShiftNote.Host.Tests/ShiftNote.Host.Tests.csproj -p:BaseOutputPath=\"D:\\ShiftNote\\.tmp-audit\\bin\\\"",
+      "result": "passed 235, failed 0, skipped 0, total 235"
+    },
+    {
+      "command": "dotnet test tests/api/ShiftNote.Api.Tests.csproj -p:BaseOutputPath=\"D:\\ShiftNote\\.tmp-audit\\bin\\\" (SHIFTNOTE_TEST_CONNECTION unset)",
+      "result": "passed 239, failed 0, skipped 34, total 273 (34 skipped are the SkippableFact MySQL integration tests)"
+    },
+    {
+      "command": "SHIFTNOTE_TEST_CONNECTION=<shiftnote_test> dotnet test tests/api/ShiftNote.Api.Tests.csproj -p:BaseOutputPath=...",
+      "result": "NOT RUN — variable is not set at Process/User/Machine scope and no credentials were found in the working environment; MySQL integration part is listed under not_verified"
+    },
+    {
+      "command": "dotnet test ... --no-build --list-tests (per-class counts)",
+      "result": "client: ThemeTests 34, RedesignV1UiTests 11, StaticContractTests 33, SettingsDialogSaveFlowTests 12, LunchScheduleTests 36, SoundSettingsTests 23, NoteFormTests 9, NoteFormPolicyTests 8, ReminderPlannerTests 14, NoteFormatTests 16; host: ThemeBootScriptTests 30, WindowThemeTests 48, AppSettingsStoreTests 44 (theme-related 16) — matches the reference facts"
+    },
+    {
+      "command": "Auditor JS harness (not a repo change): temp console in D:\\ShiftNote\\.tmp-audit\\jscheck referenced client/UI + client/Host, captured the 13 actually emitted scripts (ThemeApplier via a fake IJSRuntime, ModalFocus trap/release incl. quote/backslash ids, ThemeBootScript for Light/Dark/System/999) and ran them under Node v24 (VS Code Electron ELECTRON_RUN_AS_NODE)",
+      "result": "13/13 scripts parse as valid JS; behaviour under a minimal DOM mock matches the tests: applier sets data-theme + inline colorScheme (light/dark/light dark) and posts {type:'theme',theme}, invalid/null → system, no webview → no throw; boot script applies light/dark/system, unknown enum 999 → system, MutationObserver path applies and disconnects; ModalFocus moves focus into dialog, wraps Tab/Shift+Tab, dispatches Escape to dialog when focus is outside and does not duplicate it when inside, release removes the capture listener, restores focus, clears __snModal and is idempotent; quote/backslash ids round-trip safely. This is a mock DOM, NOT real WebView2 — live check stays not_verified"
+    }
+  ],
+  "test_counts": {
+    "tests/api (no env)": {"total": 273, "passed": 239, "failed": 0, "skipped": 34},
+    "tests/api (with SHIFTNOTE_TEST_CONNECTION -> shiftnote_test)": {"total": 273, "passed": null, "failed": null, "skipped": null, "status": "not_run_env_missing"},
+    "tests/client": {"total": 253, "passed": 253, "failed": 0, "skipped": 0},
+    "tests/host": {"total": 235, "passed": 235, "failed": 0, "skipped": 0},
+    "redesign_classes": {
+      "tests/client/ThemeTests": 34,
+      "tests/client/RedesignV1UiTests": 11,
+      "tests/client/StaticContractTests": 33,
+      "tests/client/SettingsDialogSaveFlowTests": 12,
+      "tests/host/ThemeBootScriptTests": 30,
+      "tests/host/WindowThemeTests": 48,
+      "tests/host/AppSettingsStoreTests (theme-related of 44)": 16
+    },
+    "note": "skipped is NOT passed. Offline API count and client/host counts match the reference facts (253/253, 235/235, 239+34 of 273). Growth vs v0.3: client 205 → 253 (+48), host 141 → 235 (+94), API unchanged at 273."
+  },
+  "checklist": [
+    {
+      "id": "V04-BUILD",
+      "area": "Clean build of the client solution",
+      "expect": "client/ShiftNote.Client.sln builds with 0 errors / 0 warnings after the redesign wave and fixes.",
+      "evidence": "command 1 above: 0 warnings / 0 errors; three projects (ShiftNote.Shared, ShiftNote.UI, ShiftNote.Client) built into .tmp-audit\\bin\\Debug\\net8.0 and net8.0-windows.",
+      "status": "passed"
+    },
+    {
+      "id": "V04-TOKENS",
+      "area": "Design tokens and theme selectors in app.css",
+      "expect": ":root light palette; :root[data-theme=\"dark\"]; :root[data-theme=\"system\"] and :root:not([data-theme=\"light\"]) under @media (prefers-color-scheme: dark); --text4 #5E677A/#8793A6; --focus-ring #B84A00/#FF8A2B; --topbar #FFFFFF/#10131A; dark palette defines every light color token; every var(--...) in CSS is declared.",
+      "evidence": "client/UI/wwwroot/css/app.css:6-102 (:root, --topbar #FFFFFF line 9, --text4 #5E677A line 20, --focus-ring #B84A00 line 28), 104-165 (:root[data-theme=\"dark\"], --topbar #10131A line 106, --text4 #8793A6 line 117, --focus-ring #FF8A2B line 125), 166-189 (@media + :root:not([data-theme=\"light\"]), :root[data-theme=\"system\"]). Tests: tests/client/RedesignV1UiTests.cs:329-356 (dark keys equal light keys, media snapshot equals dark, all var() declared), tests/client/StaticContractTests.cs:396-471. Both passed. Token tables in docs/design/redesign-v1/CONCEPT.md:57,67,72,90,95,96,99 match these values.",
+      "status": "passed"
+    },
+    {
+      "id": "V04-THEME-SWITCH",
+      "area": "Three-way theme choice and switching without restart in UI",
+      "expect": "ThemePreference normalizes light/dark/system (garbage/null → system); ThemeStore reads saved theme from Host store (missing store/file/property → system); ThemeApplier sets data-theme + inline colorScheme + postMessage {type:'theme'} and returns Task<bool> (false on JS failure, true no-op without JS); Home applies saved theme once on first render; SettingsDialog loads saved theme and applies the selected one on save without restart.",
+      "evidence": "client/UI/ThemePreference.cs:13-27; client/UI/ThemeStore.cs:11-28 (public Theme property via reflection, Normalize, system fallback); client/UI/ThemeApplier.cs:16-35; client/UI/Home.razor:25-36 (ThemeStore.ReadSaved + ThemeApplier once on firstRender); client/UI/SettingsDialog.razor:133-146 (st-theme-light/dark/system buttons, aria-pressed, disabled while saving), 238, 278-282, 333-339. Tests: tests/client/ThemeTests.cs (34 cases: Normalize/Label theories, ApplyAsync no-op/invalid/JS-error matrix, colorScheme theory light/Dark/system/null, ThemeStore with real AppSettingsStore file + FakeAppSettingsStore, SettingsDialog load/apply, Home once on first render). Passed (253/253 client).",
+      "status": "passed"
+    },
+    {
+      "id": "V04-SETTINGS-SAVE-V03",
+      "area": "Theme apply only after successful local save; v0.3 three-way independent save preserved",
+      "expect": "On SaveAsync: local settings, lunch, sound are saved independently; theme is applied only when localFailure is null; JS apply failure yields an error message and _saved=false (no false «Сохранено»); partial error messages list all results; OnSaved fires when at least one save succeeded; Cancel label becomes «Закрыть» after full success.",
+      "evidence": "client/UI/SettingsDialog.razor:296-425 (localFailure → no ThemeApplier call lines 333-339; themeFailure appended to _saveError lines 402-407; anySaved → OnSaved lines 423-424; CancelLabel lines 206). Tests: tests/client/SettingsDialogSaveFlowTests.cs (12: autostart-failure combinations with lunch/sound, local store failure, all-three failure, OnSaved once, partial OnSaved, invalid lunch, MainScreen reload while dialog open) and tests/client/ThemeTests.cs:229-270 (SettingsDialog_does_not_apply_theme_when_local_settings_fail, SettingsDialog_theme_apply_failure_is_not_reported_as_saved). Passed.",
+      "status": "passed"
+    },
+    {
+      "id": "V04-THEME-SYNC",
+      "area": "UI ↔ Host synchronization of the theme",
+      "expect": "UI postMessage {type:'theme',theme} is parsed by Host with light/dark/system whitelist; MainForm applies the window theme (DWM + BackColor + WebView background + tray menu + boot script) and persists via AppSettingsStore.SetThemeAsync; AppSettingsStore keeps theme on ordinary SaveAsync, raises Changed, excludes theme from the UI AppSettings contract.",
+      "evidence": "client/Host/HostWebMessage.cs:76-82,99-105 (case-insensitive type, theme parsed by TryParse, unknown ignored); client/Host/MainForm.cs:201-250 (ApplySettings → _themePreference = _settingsStore.Theme → ApplyWindowTheme), 229-277 (palette, BackColor/_webView.BackColor, ApplyWebViewBackground, ApplyTrayMenuTheme, SyncThemeBootScript, DwmThemeStyler.Apply), 390-470 (OnWebMessageReceived: Source check, size check, Parse, window actions, theme apply + PersistThemePreference → SetThemeAsync, error to Trace only); client/UI/ClientContracts.cs:43-55 (AppSettings unchanged — theme is not in the UI contract). Tests: tests/host/WindowThemeTests.cs:273-295 (theme signal parse + invalid ignored), tests/host/AppSettingsStoreTests.cs (SetThemeAsync_PersistsThemeRaisesChangedAndKeepsSettings, SaveWithoutThemeField_PreservesThemeInFileAndReload), tests/client/ThemeTests.cs:166-178 (saving local settings does not erase saved theme), ThemeStore refactoring test with real Host AppSettingsStore. Passed. Live end-to-end postMessage/DWM repaint not run — see not_verified.",
+      "status": "passed"
+    },
+    {
+      "id": "V04-DWM",
+      "area": "Host DWM theming with graceful fallback",
+      "expect": "DwmThemeStyler applies DWMWA_USE_IMMERSIVE_DARK_MODE 20 with legacy 19 fallback, corner preference 33, border/caption/text colors 34–36; each call checks S_OK==0; missing DLL/entry point/exception/failed attributes do not throw; cache by hwnd+theme with force/new hwnd/Reset; zero hwnd skipped. WindowTheme parses tokens, resolves effective theme incl. system probe, ToToken unknown→system, Resolve unknown→light; registry probe AppsUseLightTheme 0→dark, 1/missing/non-int→light.",
+      "evidence": "client/Host/DwmThemeStyler.cs:22-44 (S_OK check, DllNotFound/EntryPointNotFound/BadImageFormat → unavailable, any exception → false), 46-56 (20/19/33/34/35/36, CornerRound=2), 89-152 (cache, Reset, ApplyCore, try/catch caches failure). client/Host/WindowTheme.cs:31-73, 76-84, 90-129 (palettes #FFFFFF/#3A4252/#E3E6ED/#F3F4F8 and #0E1117/#F2F4F8/#232937/#0B0D12, COLORREF conversion). client/Host/SystemThemeProbe.cs:15-35. client/Host/MainForm.cs:107-113 (OnHandleCreated Reset+force), 124-131 (WM_SETTINGCHANGE re-apply only for System pref). Tests: tests/host/WindowThemeTests.cs (48: parse theories, resolve, palettes/COLORREF, attr order/values, 20→19 fallback, all rejected 6 calls, exception cached, cache/force/theme/hwnd/Reset, zero hwnd, Win10 partial support, SystemThemeValue 0/1/null/\"0\", NativeDwmApi zero hwnd). Passed. Note: Resolve unknown→light has no dedicated test (see observations).",
+      "status": "passed"
+    },
+    {
+      "id": "V04-THEME-BOOT",
+      "area": "ThemeBootScript and document-start registration",
+      "expect": "Boot script token comes only from whitelist light/dark/system (unknown enum→system, no number leak), sets data-theme + color-scheme (light dark for system), handles missing documentElement via MutationObserver + DOMContentLoaded, never contains quotes/HTML/navigator/postMessage; Host registers it in BlazorWebViewInitialized without blocking (best-effort), re-registers on theme change removing old id, runs ExecuteScriptAsync for an existing document only after successful registration, resets the marker on failure for retry.",
+      "evidence": "client/Host/ThemeBootScript.cs:16-57 (ResolveToken whitelist, Build double-checks token, script content). client/Host/MainForm.cs:293-388 (OnBlazorWebViewInitialized, SyncThemeBootScript, UpdateThemeBootScriptAsync sequential chain, oldId removal, core.Source != about:blank check before ExecuteScriptAsync, catch resets _themeScriptPreference). Tests: tests/host/ThemeBootScriptTests.cs (30: Build per theme, single quotes/no \" < navigator postMessage chrome.webview, system→light dark + MutationObserver + DOMContentLoaded, unknown 999/-1 not leaked, ResolveToken/ToToken theory 0/1/2/999/-1). Auditor JS harness executed the emitted boot scripts under Node with a fake DOM: Light/Dark/System/999 all set the right data-theme and colorScheme, deferred documentElement path applies via MutationObserver and disconnects. Passed as far as static/unit/Node-mock can prove; real WebView2 document-start timing and absence of a light flash are not guaranteed (documented best-effort) and not verified.",
+      "status": "passed"
+    },
+    {
+      "id": "V04-WEBMESSAGE",
+      "area": "WebView message source filter and size limit",
+      "expect": "Only messages from the current app document are accepted (e.Source must equal CoreWebView2.Source by scheme+server+path+query; http/https only; iframe/foreign/about:blank/file rejected); JSON longer than 4096 chars dropped before parsing (also in Parse); window actions minimize/maximize/close and theme signal parsed; malformed JSON/unknown types ignored.",
+      "evidence": "client/Host/HostWebMessage.cs:27 (MaxJsonLength=4096), 37-51 (IsTrustedSource), 53-90 (Parse with size pre-check, object root, case-insensitive type/action/theme, TryParse whitelist, JsonException→None), 99-105 (actions). client/Host/MainForm.cs:390-456 (json/source read in try/catch, length check before Source check, documentSource from _webMessagesCore?.Source in try/catch, IsTrustedSource, Parse in try/catch). Tests: tests/host/ThemeBootScriptTests.cs:66-118 (17 IsTrustedSource pairs incl. scheme/port/path/query mismatch, about:blank, file://, empty/null, non-URI; Parse at exactly 4096 accepted, 4097 ignored, huge valid message ignored before parsing); tests/host/WindowThemeTests.cs:245-302 (window actions, invalid/unknown→None, theme signal cases, FormatWindowState). Passed.",
+      "status": "passed"
+    },
+    {
+      "id": "V04-STORE-ATOMIC",
+      "area": "AppSettingsStore theme atomicity and retry",
+      "expect": "settings.json written atomically (temp file + Move overwrite) and _theme updated only after successful write; SetThemeAsync same value → no write/no Changed; failed write keeps old theme on disk and in memory and does not block a later retry; failed SaveAsync keeps _theme/_current/Changed/autostart untouched; tolerant theme parsing (case-insensitive tokens, numeric 0..2, garbage/empty/missing/broken JSON → system); backward-compatible save (default system not written when key absent).",
+      "evidence": "client/Host/AppSettingsStore.cs:71-78 (Theme property under lock), 87-109 (SaveAsync: WriteLocked then _theme/_current, Changed before autostart, throw on autostart), 115-134 (SetThemeAsync: early return on same theme, WriteLocked before _theme, Changed after), 191-254 (WriteLocked temp+Move, theme merge rules, finally deletes temp), 294-375 (ReadTheme/TryReadTheme/HasThemeProperty/SetThemeProperty, clear JSON object). Tests: tests/host/ShiftNote.Host.Tests/AppSettingsStoreTests.cs:294-469 (16 theme cases incl. SetThemeAsync_WhenWriteFails_KeepsThemeAndAllowsRetry using a directory blocker at .tmp to force IO failure, SaveAsync_WhenWriteFails_DoesNotMutateThemeCurrentOrRaiseChanged, no themePreference duplicate key). Passed.",
+      "status": "passed"
+    },
+    {
+      "id": "V04-FOCUS-MODAL",
+      "area": "Modal focus trap, Esc, focus return, release",
+      "expect": "Trap focuses the dialog, wraps Tab/Shift+Tab on the first/last focusable, keeps empty lists inside the dialog, re-dispatches Esc to the dialog when focus is outside so Blazor @onkeydown fires, removes the listener and returns focus to the previous element on release, replaces a previous trap, is idempotent; wired in SettingsDialog (firstRender), NoteForm (firstRender), MainScreen delete modal (_deleteFocusPending, Esc handler), released on dispose/cancel/close.",
+      "evidence": "client/UI/ModalFocus.cs:17-108 (TrapAsync/ReleaseAsync swallow 4 JS exception types, escape of quotes/backslashes, capture keydown listener, Escape dispatch, Tab wrap, focus restore, released flag). client/UI/SettingsDialog.razor:7, 216-220, 481-493; client/UI/NoteForm.razor:6, 236-240, 457-461; client/UI/MainScreen.razor:286, 450-453, 838-852, 883-884, 1046-1047. Tests: tests/client/RedesignV1UiTests.cs:22-187 (trap/release scripts, no-op/error swallowing, markup wiring of all three modals, firstRender-only, MainScreen delete modal open/Esc/re-render). Auditor JS harness executed trap+release scripts against a DOM mock: focus moved into dialog, Tab last→first, Shift+Tab first→last, Tab inside not hijacked, Esc dispatched only when focus outside, release removed listener/restored focus/cleared api/idempotent, ids with quote and backslash safe. Passed statically/unit/Node-mock; real keyboard behaviour in WebView2 not verified.",
+      "status": "passed"
+    },
+    {
+      "id": "V04-CONTRAST",
+      "area": "Calculated token contrast (WCAG formula)",
+      "expect": "Pair thresholds: primary text ≥7:1, secondary/tertiary/quaternary ≥4.5:1, focus ring and status graphics ≥3:1, for both light and dark token sets; --text4 and --focus-ring raised to meet thresholds.",
+      "evidence": "tests/client/RedesignV1UiTests.cs:358-430 (43 pairs per theme, WCAG luminance formula, thresholds 7/4.5/3; passed). Independent auditor recomputation from app.css hex values: light --text4 min 4.66 (on auth-b #FFE4CC; 4.71 on surface3, 5.17 on window), dark --text4 min 4.68 (on surface3; 6.25 on window); light --focus-ring min 4.34 (on surface3; 4.76 on window), dark --focus-ring min 6.18 (on surface3; 8.26 on window) — matches CONCEPT.md:300 figures exactly. This is a token calculation, not a real-screen certificate (not verified visually).",
+      "status": "passed"
+    },
+    {
+      "id": "V04-V03-REGRESSION",
+      "area": "v0.3 features not broken (lunch, sound volume, note form, search)",
+      "expect": "Lunch schedule rules, sound volume policy, note form validation/lunch warning, search and clear search, reminder planner keep working; new redesign markup does not drop v0.3 controls.",
+      "evidence": "Passing client classes: LunchScheduleTests 36, SoundSettingsTests 23, NoteFormTests 9, NoteFormPolicyTests 8, ReminderPlannerTests 14, NoteFormatTests 16, SettingsDialogSaveFlowTests 12, plus existing session/API/settings tests within 253/253; host 235/235 incl. NotificationSound/ScaleWav/ShiftNoteApiClient tests. Markup: client/UI/MainScreen.razor:16-20 (lunch indicator), 47-50 (search + .search-clear), 517-557 (lunch/sound load to Native.SetSoundVolume); client/UI/NoteForm.razor:133-143 (lunch conflict warning + move), 83 (UiCopy placeholder); client/UI/SettingsDialog.razor:58-65 (volume slider 0..100 step 5), 104-131 (lunch block). API unchanged by redesign: offline run 239 passed / 34 skipped of 273.",
+      "status": "passed"
+    },
+    {
+      "id": "V04-TESTS-QUALITY",
+      "area": "Test quality: assertions, flakiness, edge cases",
+      "expect": "New tests assert behaviour (not just no-throw), cover edge cases (null/empty/unknown tokens, exact size boundary 4096/4097, IO failure + retry, JS exception matrix, focus wrap at both ends, partial-save combinations), are deterministic (no sleeps/real clock in the new test classes, temp paths under %TEMP%/ShiftNote.Tests GUID, fakes for settings/API/JS/DWM), and do not touch the real %APPDATA% profile or registry.",
+      "evidence": "New classes: tests/client/ThemeTests.cs (temp dir + Delete in Dispose, FakeJsRuntime, FakeAppSettingsStore, no delays), RedesignV1UiTests.cs (source/CSS assertions + pure WCAG math + fake JS runtime), SettingsDialogSaveFlowTests.cs (fakes only), tests/host/ThemeBootScriptTests.cs and WindowThemeTests.cs (pure functions/fakes), AppSettingsStoreTests theme cases (temp paths, FakeAutostart, IO blocker directory at settings.json.tmp released in-test). Timing-dependent patterns found only in pre-existing v0.2/v0.3 suites (Task.Delay in ClientSessionRaceTests.cs:357, ReminderPlannerTests.cs:139,173,301,323,389, UiDispatcherTests.cs), none added by this wave; those suites passed. StaticContractTests:599 guards that client tests use temp paths/fakes. All 253 + 235 passed in a single run each.",
+      "status": "passed"
+    },
+    {
+      "id": "V04-DOCS-DELIVERABLES",
+      "area": "Documentation, statuses and honest not-checked lists",
+      "expect": "readme/tests.md and readme/client.md describe the redesign wave, theme, Host fixes and honest not-verified list with current counts (253/235); docs/full-plan.md §17 records stages 1–3, Host fixes, blocker fixes and not-verified; CONCEPT tokens match app.css; frames 29+9=38; FIGMA-IMPORT states file not created (7 #authClip, 10 #clipNotes, 17/38) and browser reason; screenshots manifest states frames are pre-redesign; deliverables 12 files, guide updated 13:14.",
+      "evidence": "readme/tests.md:3,9-17,24-37 (counts 253/235, 239+34, not-checked list), readme/client.md:1,35-36 (theme contract, known limitation PersistThemePreference, boot script best-effort, --focus-ring/--text4); docs/full-plan.md:1272,1329-1367 (stages, not verified); docs/design/redesign-v1/CONCEPT.md:3,16-17,57-111,300 (status with 253/235, token tables verified against app.css: --topbar #FFFFFF/#10131A, --text4 #5E677A/#8793A6, --focus-ring #B84A00/#FF8A2B); frames: 38 svg (29 light incl. 12b + 9 dark d01–d09), previews 38; FIGMA-IMPORT.md:3-21 grep counts #authClip 7 files, #clipNotes 10 files, clipPath 17/38 — matches; docs/screenshots/v03: 35 png, MANIFEST.md (13:39) says taken 10:38–11:19 pre-redesign, 26-note-edit.png 13:10 «переснят после фикса селекта тега» = still pre-new-UI; docs/deliverables: 12 docx/pdf/xml/vsdx files, Руководство docx/pdf 13:14 (contains v0.3 lunch/volume, no theme section — see observations).",
+      "status": "passed"
+    }
+  ],
+  "observations": [
+    {
+      "severity": "note",
+      "path": "client/Host/WindowTheme.cs:76-84",
+      "summary": "WindowThemeResolver.Resolve fallback unknown enum → light has no dedicated test (WindowThemeTests covers only Light/Dark/System × system flag). Documented in readme/tests.md:119. Code is a plain switch default — non-blocking."
+    },
+    {
+      "severity": "note",
+      "path": "client/Host/MainForm.cs:458-470",
+      "summary": "PersistThemePreference is async void: a settings.json write failure is only written to Trace after UI has already shown «Сохранено» (theme is applied for the current session, may revert after restart). Known limitation, documented in readme/client.md:36 and docs/full-plan.md:1365. Not a blocker, but there is no reverse Host→UI error channel for theme persistence."
+    },
+    {
+      "severity": "note",
+      "path": "client/Host/MainForm.cs:318-388",
+      "summary": "AddScriptToExecuteOnDocumentCreatedAsync is not awaited (best-effort by design): registration timing relative to BlazorWebView navigation is not guaranteed, so a light frame in dark theme is not ruled out; ExecuteScriptAsync runs only after a successful registration, otherwise theme comes from Home.razor after Blazor starts. Documented in ThemeBootScript.cs:3-11 and CONCEPT/docs. Live timing not verifiable without WebView2."
+    },
+    {
+      "severity": "note",
+      "path": "tests/client/ThemeTests.cs, tests/client/RedesignV1UiTests.cs, tests/client/SettingsDialogSaveFlowTests.cs, tests/client/StaticContractTests.cs",
+      "summary": "Many new checks are reflection over private fields/methods and substring assertions on Razor/CSS source. They are deterministic today (no timing, no real IO/registry), but brittle to renames, markup edits and CSS reformatting. Same pattern as v0.2/v0.3 tests; non-blocking."
+    },
+    {
+      "severity": "note",
+      "path": "client/Host/AppSettingsStore.cs:222-228",
+      "summary": "If settings.json already contains an explicit \"theme\": \"system\" key and SaveAsync (without theme) runs while _theme is System(default), the rewritten file drops the theme key (shouldWriteTheme=false). Semantics are unchanged (absent == system) and no test covers this exact case; harmless."
+    },
+    {
+      "severity": "note",
+      "path": "docs/deliverables/Руководство_пользователя_ShiftNote.docx (13:14)",
+      "summary": "The updated user guide covers v0.3 lunch/volume but has no mention of «Светлая/Тёмная/Тема оформления» (checked by extracting word/document.xml). Consistent with the documented state that the guide/screenshots were not reshot for the new UI yet; informational, not a blocker for code acceptance."
+    },
+    {
+      "severity": "note",
+      "path": "tests/api/Api/JwtAndValidationPipelineTests.cs (mtime 13:39:39)",
+      "summary": "File modification time is after the v0.3 acceptance (~13:12); there is no committed baseline to diff against (api/ is untracked in this worktree). API sources are older (ScheduleEndpoints.cs 12:56, newest api/ShiftNote.Api file otherwise 21:57 prev day); offline API run is 239 passed / 34 skipped of 273 as in v0.3. Non-blocking, recorded for traceability."
+    },
+    {
+      "severity": "note",
+      "path": "client/UI/SettingsDialog.razor:278-282",
+      "summary": "Guard `if (_saving || _disposed) return;` in SetTheme has no dedicated test (buttons are disabled while saving in markup, so UI path is covered indirectly). Minor untested branch."
+    }
+  ],
+  "not_verified": [
+    "Live desktop run on Windows 10/11 + WebView2 of the redesign wave: switching theme without restart in the real window, inline color-scheme effect on native controls/scrollbars, DWM caption/border/text colors and attributes 20 → legacy 19 fallback/33–36 on real OS, tray menu colors, absence of a light frame at startup (boot script is best-effort and not awaited), PersistThemePreference failure path — not run by the auditor.",
+    "Real keyboard/accessibility behaviour in WebView2: focus trap, Esc routing, focus return, search-clear button — only unit/static tests plus the auditor's Node DOM-mock run; no WebView2 execution.",
+    "MySQL integration tests on shiftnote_test — NOT RUN: SHIFTNOTE_TEST_CONNECTION was absent at Process/User/Machine scope in the auditor environment; credentials were not sought, invented or printed. Offline API run confirms 239 passed / 34 skipped (0 failed) of 273. Working DB `shiftnote` untouched.",
+    "Figma file — not created (Qoder Browser Connector has no connected browser per docs/design/redesign-v1/FIGMA-IMPORT.md:3-9); SVG import into Figma not performed or verified.",
+    "Screenshot reshoot under the new UI — not done; docs/screenshots/v03/*.png are pre-redesign (10:38–11:19; 26-note-edit.png 13:10 also pre-new-UI per MANIFEST.md). Reshoot on host against shiftnote_docs is pending.",
+    "Visual contrast on a real screen (WCAG ratios verified only by formula from token hex values; no rendering/measurement).",
+    "Working DB `shiftnote` migration to v0.3/v0.4 — out of scope and not performed (redesign uses no DB changes; API unchanged).",
+    "Production/publish packaging and autostart behavior with the new theme — not checked."
+  ]
+}

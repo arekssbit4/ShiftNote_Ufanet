@@ -1,0 +1,149 @@
+@inject IShiftNoteApi Api
+@inject IJSRuntime JS
+@implements IDisposable
+
+<div class="modal-backdrop">
+    <div id="@ModalFocus.LunchPromptModalId" class="modal lunch-prompt" role="dialog" aria-modal="true" aria-labelledby="lunch-prompt-title" aria-describedby="lunch-prompt-text" tabindex="-1" @onkeydown="OnKeyDown">
+        <div class="modal-head">
+            <h2 id="lunch-prompt-title">@LunchPromptPolicy.Title</h2>
+            <button id="lunch-prompt-close" type="button" class="icon-close" aria-label="Закрыть и спросить позже" @onclick="LaterAsync" disabled="@_saving">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </div>
+
+        <p id="lunch-prompt-text" class="lunch-prompt-text">
+            Обед ещё не указан. Выберите время — в шапке появится индикатор обеда, а напоминания не прозвучат в обед. Можно указать позже в настройках.
+        </p>
+
+        @if (_error is not null)
+        {
+            <div class="alert error" role="alert">@_error</div>
+        }
+
+        <div class="settings-lunch">
+            <div class="field @(_startError is not null ? "has-error" : string.Empty)">
+                <label for="lunch-prompt-start">Начало обеда</label>
+                <span class="input-wrap">
+                    <input id="lunch-prompt-start" type="time" step="60" value="@_start" @onchange="OnStartChanged" disabled="@_saving" />
+                    <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                </span>
+                @if (_startError is not null)
+                {
+                    <span class="field-error" role="alert">@_startError</span>
+                }
+            </div>
+            <div class="field @(_endError is not null ? "has-error" : string.Empty)">
+                <label for="lunch-prompt-end">Конец обеда</label>
+                <span class="input-wrap">
+                    <input id="lunch-prompt-end" type="time" step="60" value="@_end" @onchange="OnEndChanged" disabled="@_saving" />
+                    <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                </span>
+                @if (_endError is not null)
+                {
+                    <span class="field-error" role="alert">@_endError</span>
+                }
+            </div>
+        </div>
+
+        <div class="modal-actions">
+            <button id="lunch-prompt-later" type="button" class="btn btn-outline" disabled="@_saving" @onclick="LaterAsync">Позже</button>
+            <button id="lunch-prompt-save" type="button" class="btn btn-primary" disabled="@_saving" @onclick="SaveAsync">
+                @(_saving ? "Сохраняем…" : "Сохранить")
+            </button>
+        </div>
+    </div>
+</div>
+
+@code {
+    /// <summary>Сохранённое расписание: MainScreen обновляет индикатор обеда и закрывает окно.</summary>
+    [Parameter] public EventCallback<ScheduleDto> OnSaved { get; set; }
+    /// <summary>«Позже»/Escape/крестик: окно закрывается без сохранения и в этой сессии входа больше не открывается.</summary>
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private readonly CancellationTokenSource _cts = new();
+    private volatile bool _disposed;
+
+    private string _start = LunchPromptPolicy.DefaultStart;
+    private string _end = LunchPromptPolicy.DefaultEnd;
+    private string? _startError;
+    private string? _endError;
+    private string? _error;
+    private bool _saving;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await ModalFocus.TrapAsync(JS, ModalFocus.LunchPromptModalId);
+    }
+
+    private void OnStartChanged(ChangeEventArgs e)
+    {
+        _start = LunchSchedule.NormalizeInput(e.Value?.ToString());
+        _startError = null;
+        _error = null;
+    }
+
+    private void OnEndChanged(ChangeEventArgs e)
+    {
+        _end = LunchSchedule.NormalizeInput(e.Value?.ToString());
+        _endError = null;
+        _error = null;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_saving || _disposed) return;
+        _error = null;
+
+        var validation = LunchPromptPolicy.Validate(_start, _end);
+        _startError = validation.StartError;
+        _endError = validation.EndError;
+        if (!validation.IsValid) return;
+
+        _saving = true;
+        ScheduleDto? saved = null;
+        try
+        {
+            saved = await Api.SaveScheduleAsync(new ScheduleWriteRequest(validation.LunchStart, validation.LunchEnd), _cts.Token);
+            if (_disposed) return;
+        }
+        catch (OperationCanceledException) when (_disposed || _cts.IsCancellationRequested) { return; }
+        catch (ObjectDisposedException) { return; }
+        catch (Exception ex)
+        {
+            if (_disposed) return;
+            // Ошибка сервера (problem+json): ошибки полей — под поля, общий текст — в алерт; окно не закрываем.
+            var errors = ApiProblem.ReadErrors(ex);
+            _startError = ApiProblem.FieldError(errors, "lunchStart") ?? _startError;
+            _endError = ApiProblem.FieldError(errors, "lunchEnd") ?? _endError;
+            _error = NoteFormat.DescribeError(ex, "Не удалось сохранить обед. Попробуйте ещё раз.");
+            return;
+        }
+        finally
+        {
+            if (!_disposed) _saving = false;
+        }
+
+        await OnSaved.InvokeAsync(saved!);
+    }
+
+    private async Task LaterAsync()
+    {
+        if (_saving || _disposed) return;
+        await OnClose.InvokeAsync();
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape" && !_saving && !_disposed) await OnClose.InvokeAsync();
+    }
+
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        _ = ModalFocus.ReleaseAsync(JS, ModalFocus.LunchPromptModalId);
+        try { _cts.Cancel(); } catch (ObjectDisposedException) { }
+        _cts.Dispose();
+    }
+}

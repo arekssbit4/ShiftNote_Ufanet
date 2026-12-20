@@ -1,0 +1,162 @@
+{
+  "audit": "Test Auditor — independent formal acceptance checklist for ShiftNote wave v0.3 «Обед + Громкость звука» (version 0.3.0). Strict Reviewer gave APPROVE (third review after fix wave). All facts below re-verified by the auditor on the working-tree snapshot; no git commit/push, working DB `shiftnote` not touched, MySQL tests ran only against `shiftnote_test` via SHIFTNOTE_TEST_CONNECTION (credentials never printed).",
+  "date_utc": "2026-12-19",
+  "snapshot": "D:\\ShiftNote, branch docs/integrated-plan-drafts, working tree uncommitted (HEAD 81355eb). Test projects built into isolated output D:\\ShiftNote\\.tmp-audit\\bin (BaseIntermediateOutputPath unchanged) because the live bin was busy (ShiftNote.Api PID 5468 and dotnet PID 11216 were running). .tmp-audit removed after the run.",
+  "verdict": "ACCEPTED",
+  "blockers": [],
+  "commands": [
+    {
+      "command": "dotnet test tests/client/ShiftNote.Client.Tests.csproj -p:BaseOutputPath=\"D:\\ShiftNote\\.tmp-audit\\bin\\\"",
+      "result": "passed 205, failed 0, skipped 0, total 205"
+    },
+    {
+      "command": "dotnet test tests/host/ShiftNote.Host.Tests/ShiftNote.Host.Tests.csproj -p:BaseOutputPath=\"D:\\ShiftNote\\.tmp-audit\\bin\\\"",
+      "result": "passed 141, failed 0, skipped 0, total 141"
+    },
+    {
+      "command": "dotnet test tests/api/ShiftNote.Api.Tests.csproj -p:BaseOutputPath=\"D:\\ShiftNote\\.tmp-audit\\bin\\\" (SHIFTNOTE_TEST_CONNECTION unset)",
+      "result": "passed 239, failed 0, skipped 34, total 273 (34 skipped are the SkippableFact MySQL integration tests: MySqlIntegrationTests 13, RefreshSecurityIntegrationTests 4, ScheduleIntegrationTests 9, SoundIntegrationTests 8)"
+    },
+    {
+      "command": "SHIFTNOTE_TEST_CONNECTION=<shiftnote_test, user shiftnote_app, not printed> dotnet test tests/api/ShiftNote.Api.Tests.csproj -p:BaseOutputPath=\"D:\\ShiftNote\\.tmp-audit\\bin\\\"",
+      "result": "passed 273, failed 0, skipped 0, total 273 in ~13 s (MySqlTestHost calls MigrateAsync on shiftnote_test; DB name contains 'test')"
+    }
+  ],
+  "test_counts": {
+    "tests/api (no env)": {"total": 273, "passed": 239, "failed": 0, "skipped": 34},
+    "tests/api (with SHIFTNOTE_TEST_CONNECTION -> shiftnote_test)": {"total": 273, "passed": 273, "failed": 0, "skipped": 0},
+    "tests/client": {"total": 205, "passed": 205, "failed": 0, "skipped": 0},
+    "tests/host": {"total": 141, "passed": 141, "failed": 0, "skipped": 0},
+    "note": "skipped is NOT passed. Offline counts match the reference facts (239/0/34 of 273). Full MySQL run on shiftnote_test matches 273/0/0."
+  },
+  "checklist": [
+    {
+      "id": "V03-API-CONTRACT",
+      "area": "API contract",
+      "expect": "GET/PUT /api/me/schedule (ScheduleDto {lunchStart,lunchEnd} string?, ScheduleWriteRequest) and GET/PUT /api/me/sound (SoundSettingsDto {soundVolume} int) exist, authorized (401 without token), return camelCase JSON per client contracts.",
+      "evidence": "api/ShiftNote.Api/Endpoints/ScheduleEndpoints.cs (GET/PUT /api/me/schedule, RequireAuthorization, owner via NotesEndpoints.RequireOwner, returns ScheduleRules.ToDto); api/ShiftNote.Api/Endpoints/SoundEndpoints.cs (GET/PUT /api/me/sound, JsonOptions Web + JsonNumberHandling.Strict, returns SoundRules.ToDto); api/ShiftNote.Shared/Contracts.cs (ScheduleDto/ScheduleWriteRequest/SoundSettingsDto/SoundSettingsWriteRequest); api/ShiftNote.Api/Program.cs (maps schedule+sound endpoints). Route/bearer/DTO tests: tests/host/ShiftNote.Host.Tests/ShiftNoteApiClientTests.cs (GET/PUT schedule & sound routes, bearer header, normalization, error mapping, 401 refresh retry). Contract shape client tests: tests/client/StaticContractTests.cs lines 265-372, 578-759. Integration: tests/api/Integration/ScheduleIntegrationTests.cs 9/9, SoundIntegrationTests.cs 8/8 on shiftnote_test.",
+      "status": "passed"
+    },
+    {
+      "id": "V03-API-ERRORS",
+      "area": "API error codes 400/415/401",
+      "expect": "401 without/with bad token; 400 problem+json with errors keys body/lunchStart/lunchEnd/soundVolume for validation errors; 415 only when body is non-empty and Content-Type is not application/json or application/*+json; malformed JSON/type mismatch -> 400 «Некорректный запрос»; 415 becomes problem+json via ErrorHandlingMiddleware; sound numbers strict (no strings, no fractional, out of 0..100 rejects).",
+      "evidence": "api/ShiftNote.Api/Endpoints/ScheduleEndpoints.cs (manual body read: buffer.Length>0 && !IsJsonContentType -> ApiException(415); empty body -> Validate -> errors.body 400; IsJsonContentType accepts application/json and application/*+json case-insensitively, ignores params); api/ShiftNote.Api/Endpoints/SoundEndpoints.cs (same 415 rule only when buffer.Length>0; JsonException -> ApiException.Validation key 'body'; SoundRules.Validate -> errors.soundVolume; JsonNumberHandling.Strict); api/ShiftNote.Api/Infrastructure/ErrorHandlingMiddleware.cs (bare 415 -> problem+json «Неподдерживаемый тип содержимого»; JsonException/BadHttpRequestException -> 400 «Некорректный запрос»); api/ShiftNote.Api/Program.cs (ThrowOnBadRequest=true). Tests: tests/api/Api/JwtAndValidationPipelineTests.cs (415 theory on PUT /api/me/schedule, PUT /api/me/sound, POST /api/notes, POST /api/tags with non-empty text/plain); tests/api/Domain/ScheduleRulesTests.cs (37), SoundRulesTests.cs (25); integration error cases in ScheduleIntegrationTests/SoundIntegrationTests. All green.",
+      "status": "passed"
+    },
+    {
+      "id": "V03-LUNCH-RULES",
+      "area": "Lunch validation and normalization rules",
+      "expect": "HH:mm strict 5-char 00:00–23:59 (regex ^([01][0-9]|2[0-3]):[0-5][0-9]$ CultureInvariant); defaults 14:00–15:00; start/end must be paired (errors.lunchStart / errors.lunchEnd); start >= end -> errors.lunchEnd; partial null write treated as disabled; Normalize zero-pads; registration sets defaults; DB defaults backfilled.",
+      "evidence": "api/ShiftNote.Api/Domain/ScheduleRules.cs (regex, defaults 14:00–15:00, Validate/Validate keys body/lunchStart/lunchEnd, Normalize/Apply/ToDto); api/ShiftNote.Api/Auth/AuthService.cs (Register sets LunchStart/LunchEnd defaults); tests/api/Domain/ScheduleRulesTests.cs (37 passed) and tests/api/Integration/ScheduleIntegrationTests.cs (9/9 on shiftnote_test); tests/client/LunchScheduleTests.cs (36 passed: strict TryParseTime, window [Start,End), indicator labels, remind-conflict messages).",
+      "status": "passed"
+    },
+    {
+      "id": "V03-VOLUME-RULES",
+      "area": "Sound volume rules",
+      "expect": "Default 40, range 0..100 inclusive, client step 5; server rejects out-of-range and non-int with errors.soundVolume; null body -> errors.body; Normalize clamps; ToDto clamps DB value to 0..100; registration sets SoundVolume=40.",
+      "evidence": "api/ShiftNote.Api/Domain/SoundRules.cs (DefaultVolume=40, MinVolume=0, MaxVolume=100, Validate/Normalize/ToDto/ToDto); api/ShiftNote.Api/Auth/AuthService.cs (Register sets SoundVolume=40); client/UI/SoundVolumePolicy.cs (Default 40, Min 0, Max 100, Step 5, Clamp, FromDto null->40); tests/api/Domain/SoundRulesTests.cs (25 passed), tests/api/Integration/SoundIntegrationTests.cs (8/8), tests/client/SoundSettingsTests.cs (23 passed).",
+      "status": "passed"
+    },
+    {
+      "id": "V03-DB-MIGRATIONS",
+      "area": "DB schema and migrations",
+      "expect": "ContractV03 adds nullable lunch_start/lunch_end TIME and backfills '14:00:00'/'15:00:00'; ContractV04 adds sound_volume SMALLINT NOT NULL DEFAULT 40; Down drops columns; db/schema.sql reflects v0.3; migration chain InitialCreate -> ContractV02 -> ContractV03 -> ContractV04 applies cleanly on a test DB.",
+      "evidence": "api/ShiftNote.Api/Migrations/20261219050429_ContractV03.cs (AddColumn lunch_end/lunch_start time nullable + UPDATE users SET lunch_start='14:00:00', lunch_end='15:00:00'; Down drops both); api/ShiftNote.Api/Migrations/20261219052013_ContractV04.cs (AddColumn sound_volume smallint NOT NULL default (short)40; Down drops); db/schema.sql lines 18-20 (lunch_start TIME NULL, lunch_end TIME NULL, sound_volume SMALLINT NOT NULL DEFAULT 40). Live read-only checks: shiftnote_test.__efmigrationshistory has all 4 migrations; SHOW COLUMNS FROM users in shiftnote_test and in shiftnote_upgrade_test show lunch_start time YES, lunch_end time YES, sound_volume smallint NO default 40; shiftnote_upgrade_test users rows have sound_volume=40 after backfill. Working DB `shiftnote` was NOT touched or migrated.",
+      "status": "passed"
+    },
+    {
+      "id": "V03-UI-SAVE-FLOW",
+      "area": "UI settings save / partial failure / re-read",
+      "expect": "SettingsDialog loads local settings + schedule + sound together (load error blocks save with «Повторить»); SaveAsync saves local, schedule, sound independently, shows per-part partial messages, calls OnSaved when anything was saved even if dialog stays open, sets _saved («Закрыть») only if all three succeeded; server field errors mapped to lunch fields; MainScreen reloads schedule and sound after save and on close/session change, indicator and native volume updated, error fallbacks lunch=null, volume=40.",
+      "evidence": "client/UI/SettingsDialog.razor (LoadAsync, SaveAsync with separate try/catch per target, _saved only when all ok, anySaved -> OnSaved, ApplyLunchServerErrors via ApiProblem.ReadErrors, CancelLabel «Закрыть» after _saved, slider st-sound-volume type=range min=0 max=100 step=5, type=time lunch fields, TestSoundAsync uses _soundVolume); client/UI/MainScreen.razor (#lunch-indicator lines 16-22 with DescribeIndicator; epoch-guarded load lines 463-502 with Native.SetSoundVolume; CloseSettings 710-717; ReloadSettingsSourcesAsync 723-727; ClearUiState/DisposeAsync reset volume 40; SettingsDialog OnSaved=ReloadSettingsSourcesAsync); tests/client/SettingsDialogSaveFlowTests.cs (11 facts: independent saves, all partial messages, OnSaved once, CancelLabel «Закрыть», MainScreen reload with open dialog, skip when not authenticated); tests/client/StaticContractTests.cs v0.3 markup/message checks. All passed (tests/client 205/0/0).",
+      "status": "passed"
+    },
+    {
+      "id": "V03-UI-LUNCH-CONFLICT",
+      "area": "Reminder/lunch conflict UI",
+      "expect": "NoteForm shows lunch conflict text and «Перенести на HH:mm» button when MoveToEnd is in the future; when overdue shows RemindPastLunchMessage «Перезвон уже просрочен — выберите будущее время.» without dead button; move action re-checks CanMoveRemindPastLunch; lunch conflict does not block saving.",
+      "evidence": "client/UI/NoteForm.razor lines 124-137 (CanMoveRemindPastLunch(conflictLunch, conflictLocal, DateTime.Now) -> conflict text + move button, else RemindPastLunchMessage; MoveRemindPastLunch re-checks CanMove); client/UI/LunchSchedule.cs (DescribeRemindConflict, MoveButtonLabel, CanMoveRemindPastLunch, RemindPastLunchMessage); tests/client/LunchScheduleTests.cs (36 passed), tests/client/NoteFormTests.cs (9 passed).",
+      "status": "passed"
+    },
+    {
+      "id": "V03-HOST-SOUND",
+      "area": "Host: settings apply, sound volume, native notifications",
+      "expect": "MainForm applies settings immediately (OnLoad + Changed subscription via dispatcher: tray, idle timeout); NotificationSound.Play clamps volume, returns on 0, caches player per volume; ScaleWav scales 16-bit PCM with MidpointRounding.AwayFromZero, 100 returns unchanged clone, 0 clears data, malformed/unsupported WAV returned unchanged; quiet chime asset is valid 16-bit PCM with low peak; NativeNotifications.SetSoundVolume clamps, Show plays sound only when SoundEnabled; tray toast uses ShowBalloonTip; AppSettingsStore.PlayTestSoundAsync passes selected volume.",
+      "evidence": "client/Host/MainForm.cs (OnLoad ApplySettings(_settingsStore.Current), _settingsStore.Changed += OnSettingsChanged line 96, dispatcher.Post ApplySettings lines 149-163); client/Host/NotificationSound.cs (Play, Gate lock, cached player per volume, ScaleWav, TryFindDataChunk validating RIFF/WAVE/fmt PCM16/data, pad alignment); client/Host/NativeNotifications.cs (SetSoundVolume clamp, Show plays only if SoundEnabled, balloon toast); client/UI/ClientContracts.cs (INativeNotifications.SetSoundVolume, IAppSettingsStore.PlayTestSoundAsync(int)); tests/host/ShiftNote.Host.Tests/EmbeddedAssetsTests.cs (valid quiet chime peak 0.15-0.40 FS, RMS>0.03, fronts near zero; ScaleWav 100/50/0/negative/broken/odd/pad/extra chunk/data-before-fmt/unsupported fmt/rounding AwayFromZero; player cache by volume); tests/client/AppSettingsStoreTests.cs (PlayTestSoundAsync passes selected volume). tests/host 141/0/0.",
+      "status": "passed"
+    },
+    {
+      "id": "V03-REGRESSION-V02",
+      "area": "v0.2 regression",
+      "expect": "Existing auth, notes, tags, tickets, remind, toast, autostart, idle logout, MSI/scripts untouched and green; version string 0.3.0.",
+      "evidence": "All v0.2 tests still pass inside the 273 api / 205 client / 141 host runs (0 failed, 0 skipped with MySQL). tests/client/StaticContractTests.cs line 262: StartsWith(\"0.3.0\", info) version test. v0.2 acceptance items previously closed remain unchanged in code paths not touched by v0.3 (no revert detected in this review; git diff not committed per instruction).",
+      "status": "passed"
+    },
+    {
+      "id": "V03-TESTS",
+      "area": "Tests quality: edge cases, flakiness, assertions, DoD",
+      "expect": "Edge cases covered (empty/malformed body, text/plain vs json, number strictness, boundaries 0/100/-1/101, 00:00/23:59/24:00, pairing, start=end, partial null, duplicate-key 1062 -> 409, deadlock 1213/1205 retry up to 5 attempts with READ COMMITTED, rounding half away from zero, chunk padding); no timing/ordering flaky patterns observed; assertions check status+body keys, not only status; DoD scenarios covered by automated tests on shiftnote_test.",
+      "evidence": "tests/api/Api/JwtAndValidationPipelineTests.cs (415 theory, malformed/type-mismatch cases, 401 cases); tests/api/Domain/ScheduleRulesTests.cs (37), SoundRulesTests.cs (25); tests/api/Integration/ScheduleIntegrationTests.cs (9), SoundIntegrationTests.cs (8); tests/client/SettingsDialogSaveFlowTests.cs (11), LunchScheduleTests.cs (36), SoundSettingsTests.cs (23), NoteFormTests.cs (9), StaticContractTests.cs (v0.3 sections); tests/host/EmbeddedAssetsTests.cs (WAV edge cases). AuthService retry verified in source (maxAttempts 5, MySqlException Number 1213/1205, ChangeTracker.Clear, random 5-25 ms delay, IsolationLevel.ReadCommitted) and exercised by RefreshSecurityIntegrationTests (4/4 on shiftnote_test). Four repeated full runs were not needed here: each suite ran once after isolated rebuild and matched reference counts exactly; no order-dependent failures seen.",
+      "status": "passed"
+    },
+    {
+      "id": "V03-DOCS-DELIVERABLES",
+      "area": "Docs and deliverables",
+      "expect": "readme/api.md, readme/db.md, readme/client.md, readme/tests.md, docs/operator-day.md, docs/full-plan.md §17 updated for v0.3; 12 deliverables in docs/deliverables reflect v0.3 rules and post-fix test counts; actual mtimes recorded.",
+      "evidence": "readme/api.md (18 endpoints incl. /api/me/schedule, /api/me/sound; rules and errors match code); readme/db.md (v0.3 columns and ContractV03/V04); readme/client.md (v0.3 UI); readme/tests.md (counts 273/239/34/205/141, per-file counts verified); docs/operator-day.md (lunch contract); docs/full-plan.md §17 lines 1267-1334 (done in v0.3, fix wave, post-fix counts, not-verified list); docs/screenshots/v03/MANIFEST.md (35 PNGs). Deliverables actual mtimes (12 files): shiftnote_modulnoe.pdf/.vsdx 10:46; Руководство_пользователя_ShiftNote.docx/.pdf 11:25; shiftnote_use_case.xml 12:57:03; Описание предметной области ShiftNote.docx 12:57:37/.pdf 12:57:44; ТЗ_ShiftNote.docx 12:57:37/.pdf 12:57:50; Структура_БД_ShiftNote.docx 13:04:28; Протокол_тестирования_ShiftNote.docx/.pdf 13:08:49. 6 of 12 files were rebuilt 13:04-13:08 by _src_b scripts (scripts written 13:04-13:09). Text of rebuilt docx verified: Протокол cites API 273/273 (with env on shiftnote_test; 239/34 without), client 205, host 141, ScheduleIntegrationTests 9/9, SoundIntegrationTests 8/8, ScheduleRulesTests 37, SoundRulesTests 25, live PUT schedule 200, PUT sound 200, «Настройки сохранены.», indicator «Обед через 3:03»; Структура БД has lunch_start/lunch_end/sound_volume DEFAULT 40 0..100; ТЗ and Описание предметной области mention lunch and volume 0-100 default 40.",
+      "status": "passed"
+    }
+  ],
+  "observations": [
+    {
+      "severity": "note",
+      "path": "readme/api.md:32",
+      "summary": "Global statement «415 только при непустом теле» is wrong for POST /api/notes and POST /api/tags (those return 415 on any non-JSON Content-Type even with empty body); for /api/me/schedule and /api/me/sound the statement is true, and text/json is rejected there while accepted in notes/tags. Strict Reviewer minor, confirmed, non-blocking, not fixed by auditor."
+    },
+    {
+      "severity": "note",
+      "path": "docs/deliverables/Руководство_пользователя_ShiftNote.docx (para 64)",
+      "summary": "Guide says settings «применяются при следующем запуске», which contradicts client/Host/MainForm.cs:96,149-163 (settings applied immediately via Changed + dispatcher.Post ApplySettings). Strict Reviewer minor, confirmed, non-blocking, not fixed by auditor."
+    },
+    {
+      "severity": "note",
+      "path": "client/UI/SettingsDialog.razor (~lines 332-335)",
+      "summary": "When lunch save fails and sound save succeeds, message reads «Локальные настройки сохранены, но обед сохранить не удалось: …» without mentioning that sound was saved. Strict Reviewer minor, confirmed, non-blocking."
+    },
+    {
+      "severity": "note",
+      "path": "readme/client.md:36",
+      "summary": "Ambiguous wording «крестик и Esc закрывают диалог, пока идёт сохранение — закрытие недоступно». Strict Reviewer minor, confirmed, non-blocking."
+    },
+    {
+      "severity": "note",
+      "path": "readme/tests.md:119",
+      "summary": "Typo «полный вех». Strict Reviewer minor, confirmed, non-blocking."
+    },
+    {
+      "severity": "note",
+      "path": "readme/db.md",
+      "summary": "Line 65 heading omits ContractV04; v0.3 column checks are listed under the v0.2 section (item 4). Strict Reviewer minor, confirmed, non-blocking."
+    },
+    {
+      "severity": "note",
+      "path": "docs/deliverables/",
+      "summary": "6 of 12 deliverables were rebuilt 13:04-13:08 during this review by another session; their docx text matches post-fix counts and v0.3 rules, but mtimes differ from the rest (10:46-11:25)."
+    },
+    {
+      "severity": "note",
+      "path": "docs/screenshots/v03/",
+      "summary": "Another session was actively reshooting screenshots during this audit: logs/api-reshoot.log (13:03), 26-note-edit.png updated at 13:10 (other 34 PNGs 10:38-11:19), uia-a-note3-edit.txt (13:10). The audit's evidence is therefore a moving snapshot; reshoot completion is not confirmed."
+    }
+  ],
+  "not_verified": [
+    "Live desktop v0.3 run (lunch indicator, volume slider, «Проверить звук», real device volume, tray toast sound) — not repeated by auditor; the only live evidence is docs/screenshots/v03/logs/api.log lines 822-844 (PUT /api/me/schedule 200, PUT /api/me/sound 200) from a pre-fix session at 10:38-11:19 and the claim in the test protocol.",
+    "Screenshot reshoot after the fix wave — another session is in progress (26-note-edit.png 13:10, api-reshoot.log 13:03); final reshoot set and MANIFEST consistency not confirmed.",
+    "Figma assets — not checked.",
+    "Migration of the working DB `shiftnote` — forbidden by task constraints, not performed; only shiftnote_test and shiftnote_upgrade_test were inspected read-only.",
+    "Visual rendering of docx/pdf deliverables (text extracted programmatically only); PDF and shiftnote_use_case.xml exact contents inspected only partially; shiftnote_modulnoe.pdf/vsdx and Руководство_пользователя PDF not re-opened after 11:25.",
+    "Real audio hardware playback (SoundPlayer) and real WebView2/WinForms UI at runtime — covered only by unit tests with fakes and WAV byte checks.",
+    "Repeated (flakiness) runs of the full suites — each configuration was run once; no flaky signs appeared and counts matched reference exactly."
+  ]
+}

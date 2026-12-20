@@ -1,0 +1,148 @@
+@inject IClientSession Session
+
+<div class="auth-screen">
+    <section class="auth-left">
+        <div class="auth-brand">
+            <div class="logo auth-logo" aria-hidden="true">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="7" rx="1.5"/><rect x="17" y="13" width="4" height="7" rx="1.5"/><path d="M12 6l-2 4h3l-2 4"/></svg>
+            </div>
+            <h1 class="auth-name">ShiftNote</h1>
+            <p class="auth-subtitle">Журнал оператора · Уфанет</p>
+            <p class="auth-slogan">@UiCopy.AuthSlogan</p>
+        </div>
+        <p class="auth-copy">ShiftNote для АО «Уфанет»</p>
+    </section>
+
+    <section class="auth-right">
+        <div class="auth-panel">
+            <h2 class="auth-heading">@(_mode == AuthMode.Login ? "Вход" : "Регистрация")</h2>
+            <p class="auth-hint">
+                @(_mode == AuthMode.Login
+                    ? "Войдите, чтобы увидеть свои заметки и перезвоны с любого рабочего места."
+                    : "Новый аккаунт оператора: логин (табельный номер или ник), пароль и имя.")
+            </p>
+
+            <div class="segmented" role="tablist" aria-label="Вход или регистрация">
+                <button type="button" role="tab" aria-selected="@(_mode == AuthMode.Login ? "true" : "false")"
+                        class="@(_mode == AuthMode.Login ? "active" : string.Empty)"
+                        disabled="@_submitting" @onclick="() => SetMode(AuthMode.Login)">Вход</button>
+                <button type="button" role="tab" aria-selected="@(_mode == AuthMode.Register ? "true" : "false")"
+                        class="@(_mode == AuthMode.Register ? "active" : string.Empty)"
+                        disabled="@_submitting" @onclick="() => SetMode(AuthMode.Register)">Регистрация</button>
+            </div>
+
+            @if (_error is not null)
+            {
+                <div class="alert error" role="alert">@_error</div>
+            }
+
+            <form class="auth-form" @onsubmit="SubmitAsync" @onsubmit:preventDefault novalidate>
+                <div class="field">
+                    <label for="auth-login">Логин</label>
+                    <input id="auth-login" type="text" maxlength="64" autocomplete="username"
+                           @bind="_login" @bind:event="oninput" disabled="@_submitting" />
+                </div>
+
+                @if (_mode == AuthMode.Register)
+                {
+                    <div class="field">
+                        <label for="auth-name">Имя</label>
+                        <input id="auth-name" type="text" maxlength="128" autocomplete="name"
+                               @bind="_name" @bind:event="oninput" disabled="@_submitting" />
+                    </div>
+                }
+
+                <div class="field">
+                    <label for="auth-password">Пароль</label>
+                    <input id="auth-password" type="password" maxlength="128"
+                           autocomplete="@(_mode == AuthMode.Login ? "current-password" : "new-password")"
+                           @bind="_password" @bind:event="oninput" disabled="@_submitting" />
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block" disabled="@(_submitting || !CanSubmit)">
+                    @SubmitLabel
+                </button>
+            </form>
+
+            <p class="auth-footer">ShiftNote для АО «Уфанет»</p>
+        </div>
+    </section>
+</div>
+
+@code {
+    private enum AuthMode
+    {
+        Login,
+        Register,
+    }
+
+    private AuthMode _mode = AuthMode.Login;
+    private string _login = string.Empty;
+    private string _name = string.Empty;
+    private string _password = string.Empty;
+    private bool _submitting;
+    private string? _error;
+
+    private bool CanSubmit =>
+        !_submitting &&
+        !string.IsNullOrWhiteSpace(_login) &&
+        !string.IsNullOrWhiteSpace(_password) &&
+        (_mode == AuthMode.Login || !string.IsNullOrWhiteSpace(_name));
+
+    private string SubmitLabel => _submitting
+        ? "Подождите…"
+        : _mode == AuthMode.Login ? "Войти" : "Зарегистрироваться";
+
+    private void SetMode(AuthMode mode)
+    {
+        if (_submitting || _mode == mode) return;
+        _mode = mode;
+        _error = null;
+        _password = string.Empty;
+    }
+
+    private async Task SubmitAsync()
+    {
+        if (_submitting) return;
+        _error = null;
+        if (!CanSubmit)
+        {
+            _error = "Заполните все поля.";
+            return;
+        }
+
+        _submitting = true;
+        try
+        {
+            if (_mode == AuthMode.Login)
+            {
+                await Session.LoginAsync(new LoginRequest(_login.Trim(), _password));
+            }
+            else
+            {
+                await Session.RegisterAsync(new RegisterRequest(_login.Trim(), _password, _name.Trim()));
+            }
+        }
+        catch (Exception ex)
+        {
+            _error = DescribeAuthError(ex);
+        }
+        finally
+        {
+            _submitting = false;
+        }
+    }
+
+    private static string DescribeAuthError(Exception exception)
+    {
+        return exception switch
+        {
+            HttpRequestException { StatusCode: HttpStatusCode.Unauthorized } => "Неверный логин или пароль.",
+            HttpRequestException { StatusCode: HttpStatusCode.Conflict } => "Такой логин уже зарегистрирован.",
+            HttpRequestException { StatusCode: HttpStatusCode.BadRequest } => "Проверьте данные: логин, пароль и имя не должны быть пустыми.",
+            TaskCanceledException => "Сервер не ответил. Проверьте подключение.",
+            HttpRequestException => "Нет связи с сервером. Проверьте подключение и попробуйте ещё раз.",
+            _ => string.IsNullOrWhiteSpace(exception.Message) ? "Не удалось выполнить вход. Попробуйте ещё раз." : exception.Message,
+        };
+    }
+}

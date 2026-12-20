@@ -1,0 +1,126 @@
+﻿shiftnote_processes: 1
+--- pid=13844 handle=1509168
+window: ControlType.Window name="ShiftNote — Уфанет" id="" rect=637,268,1 298x847 offscreen=False
+  1 ControlType.Pane name="" id="1509212" rect=646,306,1 280x800 offscreen=False
+  2 ControlType.Pane name="" id="1705886" rect=646,306,1 280x800 offscreen=False
+  3 ControlType.Pane name="ShiftNote — Уфанет" id="" rect=646,306,1 280x800 offscreen=False
+  4 ControlType.Pane name="" id="" rect=646,306,1 280x800 offscreen=False
+  5 ControlType.Pane name="ShiftNote — Уфанет — веб-содержимое" id="" rect=646,306,1 280x800 offscreen=False
+  6 ControlType.Pane name="" id="" rect=646,306,1 280x800 offscreen=False
+  7 ControlType.Pane name="" id="" rect=none offscreen=False
+  8 ControlType.Pane name="" id="" rect=646,306,1 280x800 offscreen=False
+  9 ControlType.Pane name="" id="" rect=646,306,1 280x800 offscreen=False
+ 10 ControlType.Document name="ShiftNote — Уфанет" id="RootWebArea" rect=646,306,1 280x800 offscreen=False value="https://0.0.0.0/"
+ 11 ControlType.Group name="" id="" rect=646,306,1 280x105 offscreen=False
+ 12 ControlType.Text name="ShiftNote" id="" rect=743,301,140x43 offscreen=False
+ 13 ControlType.Text name="Журнал оператора · Уфанет" id="" rect=743,346,88x68 offscreen=False
+ 14 ControlType.Group name="" id="" rect=900,343,82x30 offscreen=False
+ 15 ControlType.Text name="Уфанет" id="" rect=913,347,56x21 offscreen=False
+ 16 ControlType.Button name="Обед через 3:10" id="lunch-indicator" rect=999,336,180x44 offscreen=False
+ 17 ControlType.Group name="" id="" rect=1 210,334,137x48 offscreen=False
+ 18 ControlType.Text name="Тестовый Оператор" id="" rect=1 273,344,72x26 offscreen=False
+ 19 ControlType.Button name="Заметка" id="" rect=1 381,329,160x58 offscreen=False
+ 20 ControlType.Image name="" id="" rect=1 410,348,20x20 offscreen=False
+ 21 ControlType.Button name="Настройки" id="open-settings" rect=1 557,329,185x58 offscreen=False
+ 22 ControlType.Image name="" id="" rect=1 586,348,21x20 offscreen=False
+ 23 ControlType.Button name="Выйти" id="" rect=1 759,329,145x58 offscreen=False
+ 24 ControlType.Image name="" id="" rect=1 787,348,21x20 offscreen=False
+ 25 ControlType.Group name="" id="" rect=646,411,315x695 offscreen=False
+ 26 ControlType.Image name="" id="" rect=682,451,20x20 offscreen=False
+ 27 ControlType.Edit name="Поиск по заметкам" id="" rect=714,448,198x26 offscreen=False value=""
+ 28 ControlType.Group name="Фильтр по статусу" id="" rect=663,508,268x250 offscreen=False
+ 29 ControlType.Button name="Все 5" id="" rect=663,508,268x49 offscreen=False
+ 30 ControlType.Image name="" id="" rect=677,522,21x21 offscreen=False
+ 31 ControlType.Text name="Все" id="" rect=713,519,29x26 offscreen=False
+ 32 ControlType.Text name="5" id="" rect=909,521,9x23 offscreen=False
+ 33 ControlType.Button name="Открытые 4" id="" rect=663,558,268x49 offscreen=False
+ 34 ControlType.Image name="" id="" rect=677,573,20x20 offscreen=False
+ 35 ControlType.Text name="Открытые" id="" rect=713,570,84x26 offscreen=False
+ 36 ControlType.Text name="4" id="" rect=909,571,9x23 offscreen=False
+ 37 ControlType.Button name="Решённые 1" id="" rect=663,609,268x49 offscreen=False
+ 38 ControlType.Image name="" id="" rect=677,623,21x21 offscreen=False
+ 39 ControlType.Text name="Решённые" id="" rect=713,620,88x26 offscreen=False
+ 40 ControlType.Text name="1" id="" rect=909,621,9x23 offscreen=False
+ 41 ControlType.Button name="Перезвоны 2" id="" rect=663,659,268x49 offscreen=False
+ 42 ControlType.Image name="" id="" rect=677,674,20x19 offscreen=False
+ 43 ControlType.Text name="Перезвоны" id="" rect=713,670,95x26 offscreen=False
+ 44 ControlType.Text name="2" id="" rect=909,672,9x23 offscreen=False
+ 45 ControlType.Button name="Просрочено 0" id="" rect=663,710,268x48 offscreen=False
+ 46 ControlType.Image name="" id="" rect=677,724,20x20 offscreen=False
+ 47 ControlType.Text name="Просрочено" id="" rect=713,721,106x26 offscreen=False
+ 48 ControlType.Text name="0" id="" rect=909,722,9x23 offscreen=False
+ 49 ControlType.Group name="Фильтр по тегу" id="" rect=663,804,268x221 offscreen=False
+ 50 ControlType.Button name="Авария 1" id="" rect=663,804,268x43 offscreen=False
+ 51 ControlType.Button name="Оплата 1" id="" rect=663,848,268x43 offscreen=False
+ 52 ControlType.Button name="Настройка 1" id="" rect=663,893,268x43 offscreen=False
+ 53 ControlType.Button name="Жалоба 1" id="" rect=663,937,268x43 offscreen=False
+ 54 ControlType.Button name="Другое 1" id="" rect=663,982,268x43 offscreen=False
+ 55 ControlType.Text name="Сортировка" id="" rect=663,1 070,90x23 offscreen=False
+ 56 ControlType.ComboBox name="Сортировка" id="notes-sort" rect=663,1 103,268x51 offscreen=False value="Сначала новые"
+ 57 ControlType.Group name="Заметки" id="" rect=961,411,965x695 offscreen=False
+ 58 ControlType.Group name="" id="" rect=981,-206,913x258 offscreen=True
+ 59 ControlType.Text name="Заявка № 5" id="" rect=1 009,-182,122x28 offscreen=True
+ 60 ControlType.Group name="" id="" rect=1 145,-176,116x22 offscreen=True
+ 61 ControlType.Text name="19.12.2026 10:46" id="" rect=1 145,-176,116x21 offscreen=True
+ 62 ControlType.Text name="Не работает интернет в офисе, проверить линию и роутер." id="" rect=1 009,-108,495x26 offscreen=True
+ 63 ControlType.Text name="Авария" id="" rect=1 044,-59,53x22 offscreen=True
+ 64 ControlType.Group name="" id="" rect=1 130,-59,116x23 offscreen=True
+ 65 ControlType.Text name="19.12.2026 11:21" id="" rect=1 130,-59,116x22 offscreen=True
+ 66 ControlType.Image name="" id="" rect=1 747,-178,20x20 offscreen=True
+ 67 ControlType.Text name="через 30:52" id="" rect=1 776,-180,90x23 offscreen=True
+ 68 ControlType.Text name="Открыто" id="" rect=1 801,-144,65x23 offscreen=True
+ 69 ControlType.Button name="Изменить" id="" rect=1 602,-7,94x35 offscreen=True
+ 70 ControlType.Button name="Решена" id="" rect=1 702,-7,78x35 offscreen=True
+ 71 ControlType.Button name="Удалить" id="" rect=1 786,-7,80x35 offscreen=True
+ 72 ControlType.Group name="" id="" rect=981,68,913x258 offscreen=True
+ 73 ControlType.Text name="Заявка № 4" id="" rect=1 009,92,122x29 offscreen=True
+ 74 ControlType.Group name="" id="" rect=1 145,98,116x23 offscreen=True
+ 75 ControlType.Text name="19.12.2026 10:46" id="" rect=1 145,98,116x22 offscreen=True
+ 76 ControlType.Text name="Абонент просит уточнить сумму по счёту за декабрь." id="" rect=1 009,167,445x26 offscreen=True
+ 77 ControlType.Text name="Оплата" id="" rect=1 044,215,52x22 offscreen=True
+ 78 ControlType.Group name="" id="" rect=1 129,215,116x23 offscreen=True
+ 79 ControlType.Text name="19.12.2026 11:56" id="" rect=1 129,215,116x22 offscreen=True
+ 80 ControlType.Image name="" id="" rect=1 734,97,20x19 offscreen=True
+ 81 ControlType.Text name="через 1:05:52" id="" rect=1 763,94,103x23 offscreen=True
+ 82 ControlType.Text name="Открыто" id="" rect=1 801,130,65x23 offscreen=True
+ 83 ControlType.Button name="Изменить" id="" rect=1 602,268,94x35 offscreen=True
+ 84 ControlType.Button name="Решена" id="" rect=1 702,268,78x35 offscreen=True
+ 85 ControlType.Button name="Удалить" id="" rect=1 786,268,80x35 offscreen=True
+ 86 ControlType.Group name="" id="" rect=981,343,913x226 offscreen=False
+ 87 ControlType.Text name="Заявка № 3" id="" rect=1 009,366,122x29 offscreen=True
+ 88 ControlType.Group name="" id="" rect=1 145,372,116x23 offscreen=True
+ 89 ControlType.Text name="19.12.2026 10:46" id="" rect=1 145,372,116x22 offscreen=True
+ 90 ControlType.Text name="Настроить переадресацию на добавочный 204." id="" rect=1 009,409,398x26 offscreen=False
+ 91 ControlType.Text name="Настройка" id="" rect=1 044,458,77x22 offscreen=False
+ 92 ControlType.Text name="Открыто" id="" rect=1 801,369,65x23 offscreen=True
+ 93 ControlType.Button name="Изменить" id="" rect=1 602,510,94x35 offscreen=False
+ 94 ControlType.Button name="Решена" id="" rect=1 702,510,78x35 offscreen=False
+ 95 ControlType.Button name="Удалить" id="" rect=1 786,510,80x35 offscreen=False
+ 96 ControlType.Group name="" id="" rect=981,585,913x256 offscreen=False
+ 97 ControlType.Text name="Заявка № 2" id="" rect=1 009,609,122x29 offscreen=False
+ 98 ControlType.Group name="" id="" rect=1 145,615,116x23 offscreen=False
+ 99 ControlType.Text name="19.12.2026 10:46" id="" rect=1 145,615,116x22 offscreen=False
+100 ControlType.Text name="Жалоба на качество связи: прерывается звук при разговоре." id="" rect=1 009,682,508x26 offscreen=False
+101 ControlType.Text name="Жалоба" id="" rect=1 044,730,57x22 offscreen=False
+102 ControlType.Text name="Перезвон: позвонил" id="" rect=1 718,611,148x22 offscreen=False
+103 ControlType.Text name="Открыто" id="" rect=1 801,646,65x23 offscreen=False
+104 ControlType.Button name="Изменить" id="" rect=1 602,783,94x35 offscreen=False
+105 ControlType.Button name="Решена" id="" rect=1 702,783,78x35 offscreen=False
+106 ControlType.Button name="Удалить" id="" rect=1 786,783,80x35 offscreen=False
+107 ControlType.Group name="" id="" rect=981,858,913x226 offscreen=False
+108 ControlType.Text name="Заявка № 1" id="" rect=1 009,881,122x29 offscreen=False
+109 ControlType.Group name="" id="" rect=1 145,887,116x23 offscreen=False
+110 ControlType.Text name="19.12.2026 10:46" id="" rect=1 145,887,116x22 offscreen=False
+111 ControlType.Text name="Тариф «Домашний» — разъяснить условия и стоимость." id="" rect=1 009,925,471x26 offscreen=False
+112 ControlType.Text name="Другое" id="" rect=1 044,973,52x22 offscreen=False
+113 ControlType.Text name="Решено" id="" rect=1 807,884,59x23 offscreen=False
+114 ControlType.Button name="Изменить" id="" rect=1 596,1 026,94x35 offscreen=False
+115 ControlType.Button name="Открыть" id="" rect=1 696,1 026,84x35 offscreen=False
+116 ControlType.Button name="Удалить" id="" rect=1 786,1 026,80x35 offscreen=False
+117 ControlType.Pane name="" id="" rect=none offscreen=False
+118 ControlType.TitleBar name="ShiftNote — Уфанет" id="TitleBar" rect=646,277,1 280x29 offscreen=False
+119 ControlType.MenuBar name="Системное меню" id="" rect=646,277,28x28 offscreen=False
+120 ControlType.MenuItem name="Система" id="Item 1" rect=646,277,28x28 offscreen=False
+121 ControlType.Button name="Свернуть" id="Minimize" rect=1 748,269,60x37 offscreen=False
+122 ControlType.Button name="Развернуть" id="Maximize" rect=1 808,269,59x37 offscreen=False
+123 ControlType.Button name="Закрыть" id="Close" rect=1 867,269,60x37 offscreen=False

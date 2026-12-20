@@ -1,0 +1,494 @@
+@inject IAppSettingsStore Store
+@inject IShiftNoteApi Api
+@inject IJSRuntime JS
+@implements IDisposable
+
+<div class="modal-backdrop">
+    <div id="@ModalFocus.SettingsModalId" class="modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1" @onkeydown="OnKeyDown">
+        <div class="modal-head">
+            <h2 id="settings-title">Настройки</h2>
+            <button type="button" class="icon-close" aria-label="Закрыть настройки" @onclick="CloseAsync" disabled="@_saving">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </div>
+
+        @if (_loading)
+        {
+            <div class="state-block compact" role="status">Загрузка настроек…</div>
+        }
+        else if (_loadError is not null)
+        {
+            <div class="alert error" role="alert">
+                <span>@_loadError</span>
+                <button type="button" class="btn btn-outline btn-sm" @onclick="LoadAsync">Повторить</button>
+            </div>
+        }
+        else
+        {
+            @if (_saveError is not null)
+            {
+                <div class="alert error" role="alert">@_saveError</div>
+            }
+            @if (_saved)
+            {
+                <div class="alert success" role="status">Настройки сохранены.</div>
+            }
+
+            <div class="settings-list">
+                <div class="settings-group">
+                    <div class="settings-row">
+                        <label class="switch-row" for="st-sound">
+                            <input id="st-sound" type="checkbox" @bind="_soundEnabled" disabled="@_saving" />
+                            <span class="switch" aria-hidden="true"></span>
+                            <span class="switch-label">Звук уведомлений</span>
+                        </label>
+                        <button id="st-test-sound" type="button" class="btn btn-outline btn-sm" disabled="@(_testingSound || _saving)" @onclick="TestSoundAsync">
+                            @(_testingSound ? "Проверяем…" : "Проверить звук")
+                        </button>
+                    </div>
+                    @if (_soundError is not null)
+                    {
+                        <div class="alert error" role="alert">@_soundError</div>
+                    }
+                    else if (_soundMessage is not null)
+                    {
+                        <div class="alert success" role="status">@_soundMessage</div>
+                    }
+
+                    <div class="settings-block volume-block">
+                        <label class="field-label" for="st-sound-volume">Громкость звука</label>
+                        <div class="sound-volume-row">
+                            <input id="st-sound-volume" type="range" min="0" max="100" step="5" style="--range-progress:@(_soundVolume)%" @bind="_soundVolume" @bind:event="oninput" disabled="@_saving" />
+                            <span class="sound-volume-value">@(_soundVolume)%</span>
+                        </div>
+                        <span class="field-hint">0 — без звука, 100 — полный уровень</span>
+                    </div>
+
+                    <div class="settings-row">
+                        <label class="switch-row" for="st-toast">
+                            <input id="st-toast" type="checkbox" @bind="_toastEnabled" disabled="@_saving" />
+                            <span class="switch" aria-hidden="true"></span>
+                            <span class="switch-label">Уведомления Windows</span>
+                        </label>
+                    </div>
+
+                    <div class="settings-row">
+                        <label class="switch-row" for="st-autostart">
+                            <input id="st-autostart" type="checkbox" @bind="_autostartEnabled" disabled="@_saving" />
+                            <span class="switch" aria-hidden="true"></span>
+                            <span class="switch-label">Автозапуск при входе в Windows</span>
+                        </label>
+                    </div>
+
+                    <div class="settings-row">
+                        <label class="switch-row" for="st-tray">
+                            <input id="st-tray" type="checkbox" @bind="_minimizeToTray" disabled="@_saving" />
+                            <span class="switch" aria-hidden="true"></span>
+                            <span class="switch-label">Сворачивать в трей при закрытии окна</span>
+                        </label>
+                    </div>
+
+                    <div class="settings-row settings-row-inline">
+                        <label class="field-label" for="st-idle">Авто-выход по бездействию</label>
+                        <span class="select-wrap">
+                            <select id="st-idle" class="select" @bind="_idleLogoutMinutes" disabled="@_saving">
+                                @foreach (var minutes in IdleOptions)
+                                {
+                                    <option value="@minutes">@IdleOptionLabel(minutes)</option>
+                                }
+                            </select>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="settings-block settings-block-lunch">
+                    <span class="settings-block-title">Обед</span>
+                    <div class="settings-lunch">
+                        <div class="field @(_lunchStartError is not null ? "has-error" : string.Empty)">
+                            <label for="st-lunch-start">Начало обеда</label>
+                            <span class="input-wrap">
+                                <input id="st-lunch-start" type="time" step="60" value="@_lunchStart" @onchange="OnLunchStartChanged" disabled="@_saving" />
+                                <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                            </span>
+                            @if (_lunchStartError is not null)
+                            {
+                                <span class="field-error" role="alert">@_lunchStartError</span>
+                            }
+                        </div>
+                        <div class="field @(_lunchEndError is not null ? "has-error" : string.Empty)">
+                            <label for="st-lunch-end">Конец обеда</label>
+                            <span class="input-wrap">
+                                <input id="st-lunch-end" type="time" step="60" value="@_lunchEnd" @onchange="OnLunchEndChanged" disabled="@_saving" />
+                                <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                            </span>
+                            @if (_lunchEndError is not null)
+                            {
+                                <span class="field-error" role="alert">@_lunchEndError</span>
+                            }
+                        </div>
+                    </div>
+                    <span class="field-hint">@LunchSchedule.EmptyHint</span>
+                </div>
+
+                <div class="settings-block settings-block-theme">
+                    <span class="settings-block-title" id="st-theme-label">Тема оформления</span>
+                    <div class="segmented segmented-sm" role="group" aria-labelledby="st-theme-label">
+                        <button id="st-theme-light" type="button" class="@(_theme == ThemePreference.Light ? "active" : string.Empty)"
+                                aria-pressed="@(_theme == ThemePreference.Light ? "true" : "false")"
+                                disabled="@_saving" @onclick="() => SetTheme(ThemePreference.Light)">Светлая</button>
+                        <button id="st-theme-dark" type="button" class="@(_theme == ThemePreference.Dark ? "active" : string.Empty)"
+                                aria-pressed="@(_theme == ThemePreference.Dark ? "true" : "false")"
+                                disabled="@_saving" @onclick="() => SetTheme(ThemePreference.Dark)">Тёмная</button>
+                        <button id="st-theme-system" type="button" class="@(_theme == ThemePreference.System ? "active" : string.Empty)"
+                                aria-pressed="@(_theme == ThemePreference.System ? "true" : "false")"
+                                disabled="@_saving" @onclick="() => SetTheme(ThemePreference.System)">Как в системе</button>
+                    </div>
+                </div>
+
+                <div class="about-block">
+                    <span class="about-title">О приложении</span>
+                    <div class="about-body">
+                        <span class="about-name">ShiftNote · Уфанет</span>
+                        <span class="about-meta">Журнал оператора · @AppInfo.VersionLabel</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button id="st-cancel" type="button" class="btn btn-outline" disabled="@_saving" @onclick="CloseAsync">@CancelLabel</button>
+                <button id="st-save" type="button" class="btn btn-primary" disabled="@_saving" @onclick="SaveAsync">
+                    @(_saving ? "Сохраняем…" : "Сохранить")
+                </button>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public EventCallback OnClose { get; set; }
+    /// <summary>Что-то из сохранений прошло: MainScreen перечитывает обед и громкость сразу, не дожидаясь закрытия диалога.</summary>
+    [Parameter] public EventCallback OnSaved { get; set; }
+
+    private static readonly int[] IdlePresets = { 5, 10, 15, 30 };
+
+    private readonly CancellationTokenSource _cts = new();
+    private volatile bool _disposed;
+
+    private bool _loading = true;
+    private string? _loadError;
+    private bool _saving;
+    private bool _saved;
+    private string? _saveError;
+
+    private bool _soundEnabled = true;
+    private int _soundVolume = SoundVolumePolicy.Default;
+    private bool _toastEnabled = true;
+    private bool _autostartEnabled;
+    private bool _minimizeToTray = true;
+    private int _idleLogoutMinutes = 10;
+    private string _theme = ThemePreference.System;
+
+    private string _lunchStart = string.Empty;
+    private string _lunchEnd = string.Empty;
+    private string? _lunchStartError;
+    private string? _lunchEndError;
+
+    private bool _testingSound;
+    private string? _soundMessage;
+    private string? _soundError;
+
+    private IReadOnlyList<int> IdleOptions =>
+        IdlePresets.Contains(_idleLogoutMinutes)
+            ? IdlePresets
+            : IdlePresets.Concat(new[] { _idleLogoutMinutes }).OrderBy(v => v).ToArray();
+
+    /// <summary>После успешного сохранения кнопка закрывает диалог: отменять уже нечего.</summary>
+    private string CancelLabel => _saved ? "Закрыть" : "Отмена";
+
+    private static string IdleOptionLabel(int minutes) =>
+        minutes <= 0 ? "Без авто-выхода" : $"{minutes} минут";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await ModalFocus.TrapAsync(JS, ModalFocus.SettingsModalId);
+    }
+
+    private async Task LoadAsync()
+    {
+        if (_disposed) return;
+        _loading = true;
+        _loadError = null;
+        try
+        {
+            // Локальные настройки, обед и громкость звука (на сервере) грузим вместе: форма показывается только
+            // когда известны все источники, иначе сохранение могло бы затереть обед пустыми полями
+            // или громкость дефолтом.
+            var settingsTask = Store.GetAsync(_cts.Token);
+            var scheduleTask = Api.GetScheduleAsync(_cts.Token);
+            var soundTask = Api.GetSoundAsync(_cts.Token);
+            await Task.WhenAll(settingsTask, scheduleTask, soundTask);
+            if (_disposed) return;
+            Apply(await settingsTask);
+            _theme = ThemeStore.ReadSaved(Store);
+            ApplySchedule(await scheduleTask);
+            ApplySound(await soundTask);
+        }
+        catch (OperationCanceledException) when (_disposed || _cts.IsCancellationRequested) { }
+        catch (ObjectDisposedException) { }
+        catch (Exception ex)
+        {
+            if (_disposed) return;
+            _loadError = NoteFormat.DescribeError(ex, "Не удалось загрузить настройки.");
+        }
+        finally
+        {
+            if (!_disposed) _loading = false;
+        }
+    }
+
+    private void Apply(AppSettings settings)
+    {
+        _soundEnabled = settings.SoundEnabled;
+        _toastEnabled = settings.WindowsToastEnabled;
+        _autostartEnabled = settings.AutostartEnabled;
+        _minimizeToTray = settings.MinimizeToTray;
+        _idleLogoutMinutes = settings.IdleLogoutMinutes;
+    }
+
+    private void ApplySchedule(ScheduleDto? schedule)
+    {
+        var lunch = LunchSchedule.FromSchedule(schedule);
+        _lunchStart = lunch is null ? string.Empty : LunchSchedule.FormatTime(lunch.Start);
+        _lunchEnd = lunch is null ? string.Empty : LunchSchedule.FormatTime(lunch.End);
+        _lunchStartError = null;
+        _lunchEndError = null;
+    }
+
+    private void ApplySound(SoundSettingsDto? sound)
+    {
+        _soundVolume = SoundVolumePolicy.FromDto(sound);
+    }
+
+    private void SetTheme(string theme)
+    {
+        if (_saving || _disposed) return;
+        _theme = ThemePreference.Normalize(theme);
+    }
+
+    private void OnLunchStartChanged(ChangeEventArgs e)
+    {
+        _lunchStart = LunchSchedule.NormalizeInput(e.Value?.ToString());
+        _lunchStartError = null;
+    }
+
+    private void OnLunchEndChanged(ChangeEventArgs e)
+    {
+        _lunchEnd = LunchSchedule.NormalizeInput(e.Value?.ToString());
+        _lunchEndError = null;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_saving || _loading || _loadError is not null || _disposed) return;
+        _saveError = null;
+        _saved = false;
+
+        var lunch = LunchSchedule.Validate(_lunchStart, _lunchEnd);
+        _lunchStartError = lunch.StartError;
+        _lunchEndError = lunch.EndError;
+        if (!lunch.IsValid) return;
+
+        _saving = true;
+        var anySaved = false;
+        try
+        {
+            // Локальные настройки, обед и громкость сохраняются независимо: сбой автозапуска
+            // (settings.json уже записан, но реестр не применён — AutostartApplyException из AppSettingsStore)
+            // не должен отменять PUT обеда и громкости, иначе изменения молча теряются.
+            string? localFailure = null;
+            try
+            {
+                var settings = new AppSettings(_soundEnabled, _toastEnabled, _autostartEnabled, _minimizeToTray, _idleLogoutMinutes);
+                await Store.SaveAsync(settings, _cts.Token);
+                if (_disposed) return;
+                anySaved = true;
+            }
+            catch (OperationCanceledException) when (_disposed || _cts.IsCancellationRequested) { return; }
+            catch (ObjectDisposedException) { return; }
+            catch (Exception ex)
+            {
+                if (_disposed) return;
+                localFailure = NoteFormat.DescribeError(ex, "не удалось сохранить локальные настройки.");
+            }
+
+            // Тема применяется только после успешной записи локальных настроек: при localFailure
+            // (сбой settings.json/автозапуска) Host не сохранит тему, поэтому не показываем её применённой.
+            // Сбой JS-применения тоже не должен маскироваться под «Настройки сохранены».
+            string? themeFailure = null;
+            if (localFailure is null)
+            {
+                var themeApplied = await ThemeApplier.ApplyAsync(JS, _theme);
+                if (!themeApplied && !_disposed)
+                    themeFailure = "интерфейс не подтвердил применение темы.";
+            }
+
+            // Сбой сохранения обеда или громкости нельзя маскировать под «Настройки сохранены»:
+            // диалог остаётся открытым с явным сообщением.
+            string? lunchFailure = null;
+            try
+            {
+                await Api.SaveScheduleAsync(new ScheduleWriteRequest(lunch.LunchStart, lunch.LunchEnd), _cts.Token);
+                if (_disposed) return;
+                anySaved = true;
+            }
+            catch (OperationCanceledException) when (_disposed || _cts.IsCancellationRequested) { return; }
+            catch (ObjectDisposedException) { return; }
+            catch (Exception ex)
+            {
+                if (_disposed) return;
+                ApplyLunchServerErrors(ex);
+                lunchFailure = NoteFormat.DescribeError(ex, "не удалось сохранить обед.");
+            }
+
+            string? soundFailure = null;
+            try
+            {
+                await Api.SaveSoundAsync(_soundVolume, _cts.Token);
+                if (_disposed) return;
+                anySaved = true;
+            }
+            catch (OperationCanceledException) when (_disposed || _cts.IsCancellationRequested) { return; }
+            catch (ObjectDisposedException) { return; }
+            catch (Exception ex)
+            {
+                if (_disposed) return;
+                soundFailure = NoteFormat.DescribeError(ex, "не удалось сохранить громкость звука.");
+            }
+
+            if (localFailure is null && lunchFailure is null && soundFailure is null && themeFailure is null)
+            {
+                _saved = true;
+            }
+            else if (localFailure is not null)
+            {
+                // Текст localFailure уже говорит, что именно не применилось (автозапуск/локальные настройки);
+                // дальше перечисляем итог по обеду и громкости, чтобы сообщение содержало все три результата.
+                _saveError = localFailure
+                    + (lunchFailure is null ? " Обед сохранён." : " Обед не сохранён: " + lunchFailure)
+                    + (soundFailure is null ? " Громкость звука сохранена." : " Громкость звука не сохранена: " + soundFailure);
+            }
+            else if (lunchFailure is null && soundFailure is not null)
+            {
+                _saveError = "Локальные настройки сохранены, но громкость звука сохранить не удалось: " + soundFailure;
+            }
+            else if (lunchFailure is not null && soundFailure is null)
+            {
+                _saveError = "Локальные настройки сохранены, но обед сохранить не удалось: " + lunchFailure
+                    + " Громкость звука сохранена.";
+            }
+            else if (lunchFailure is not null)
+            {
+                _saveError = "Локальные настройки сохранены, но обед и громкость звука сохранить не удалось: обед — "
+                    + lunchFailure + " громкость звука — " + soundFailure;
+            }
+
+            // Тема не применилась при успешных локальных настройках — это тоже не «Настройки сохранены».
+            if (!_saved && localFailure is null && themeFailure is not null)
+            {
+                _saveError = _saveError is null
+                    ? "Локальные настройки сохранены, но тему оформить не удалось: " + themeFailure
+                    : _saveError + " Тема оформления не применена: " + themeFailure;
+            }
+        }
+        catch (OperationCanceledException) when (_disposed || _cts.IsCancellationRequested) { }
+        catch (ObjectDisposedException) { }
+        catch (Exception ex)
+        {
+            if (_disposed) return;
+            _saveError = NoteFormat.DescribeError(ex, "Не удалось сохранить настройки.");
+        }
+        finally
+        {
+            if (!_disposed) _saving = false;
+        }
+
+        // Хотя бы одно из трёх сохранений прошло: MainScreen сразу перечитывает обед и громкость,
+        // не дожидаясь закрытия диалога (напоминания и индикатор в шапке уже актуальны).
+        if (!_disposed && anySaved)
+            await OnSaved.InvokeAsync();
+    }
+
+    private void ApplyLunchServerErrors(Exception exception)
+    {
+        var errors = ApiProblem.ReadErrors(exception);
+        if (errors.Count == 0) return;
+        _lunchStartError = FindFieldError(errors, "lunchStart") ?? _lunchStartError;
+        _lunchEndError = FindFieldError(errors, "lunchEnd") ?? _lunchEndError;
+    }
+
+    private static string? FindFieldError(IReadOnlyDictionary<string, string[]> errors, string field)
+    {
+        foreach (var pair in errors)
+        {
+            if (!string.Equals(pair.Key, field, StringComparison.OrdinalIgnoreCase)) continue;
+            foreach (var value in pair.Value)
+            {
+                var text = value?.Trim();
+                if (!string.IsNullOrEmpty(text)) return text;
+            }
+        }
+
+        return null;
+    }
+
+    private async Task TestSoundAsync()
+    {
+        if (_testingSound || _disposed) return;
+        _testingSound = true;
+        _soundMessage = null;
+        _soundError = null;
+        try
+        {
+            await Store.PlayTestSoundAsync(_soundVolume, _cts.Token);
+            if (_disposed) return;
+            _soundMessage = "Звук уведомления воспроизведён.";
+        }
+        catch (OperationCanceledException) when (_disposed || _cts.IsCancellationRequested) { }
+        catch (ObjectDisposedException) { }
+        catch (Exception ex)
+        {
+            if (_disposed) return;
+            _soundError = NoteFormat.DescribeError(ex, "Не удалось воспроизвести звук.");
+        }
+        finally
+        {
+            if (!_disposed) _testingSound = false;
+        }
+    }
+
+    private async Task CloseAsync()
+    {
+        if (_saving || _disposed) return;
+        await OnClose.InvokeAsync();
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape" && !_saving && !_disposed) await OnClose.InvokeAsync();
+    }
+
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        _ = ModalFocus.ReleaseAsync(JS, ModalFocus.SettingsModalId);
+        try { _cts.Cancel(); } catch (ObjectDisposedException) { }
+        _cts.Dispose();
+    }
+}

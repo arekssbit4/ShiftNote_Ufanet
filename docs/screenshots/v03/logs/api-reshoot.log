@@ -1,0 +1,1062 @@
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:5285
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: D:\ShiftNote\api\ShiftNote.Api
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (27ms) [Parameters=[@__login_0='?' (Size = 64)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`created_at`, `u`.`login`, `u`.`lunch_end`, `u`.`lunch_start`, `u`.`name`, `u`.`next_ticket_no`, `u`.`password_hash`, `u`.`sound_volume`
+      FROM `users` AS `u`
+      WHERE `u`.`login` = @__login_0
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[@__login_0='?' (Size = 64)], CommandType='Text', CommandTimeout='30']
+      SELECT EXISTS (
+          SELECT 1
+          FROM `users` AS `u`
+          WHERE `u`.`login` = @__login_0)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__login_0='?' (Size = 64)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`created_at`, `u`.`login`, `u`.`lunch_end`, `u`.`lunch_start`, `u`.`name`, `u`.`next_ticket_no`, `u`.`password_hash`, `u`.`sound_volume`
+      FROM `users` AS `u`
+      WHERE `u`.`login` = @__login_0
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (3ms) [Parameters=[@p0='?' (DbType = DateTime), @p1='?' (DbType = DateTime), @p2='?' (DbType = DateTime), @p3='?' (Size = 64), @p4='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO `refresh_tokens` (`created_at`, `expires_at`, `revoked_at`, `token_hash`, `user_id`)
+      VALUES (@p0, @p1, @p2, @p3, @p4);
+      SELECT `id`
+      FROM `refresh_tokens`
+      WHERE ROW_COUNT() = 1 AND `id` = LAST_INSERT_ID();
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`created_at`, `u`.`login`, `u`.`lunch_end`, `u`.`lunch_start`, `u`.`name`, `u`.`next_ticket_no`, `u`.`password_hash`, `u`.`sound_volume`
+      FROM `users` AS `u`
+      WHERE `u`.`id` = @__ownerId_0
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`color`, `u`.`created_at`, `u`.`name`, `u`.`owner_id`
+      FROM `user_tags` AS `u`
+      WHERE `u`.`owner_id` = @__ownerId_0
+      ORDER BY `u`.`created_at`, `u`.`id`
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`lunch_start` AS `LunchStart`, `u`.`lunch_end` AS `LunchEnd`
+      FROM `users` AS `u`
+      WHERE `u`.`id` = @__ownerId_0
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`color`, `u`.`created_at`, `u`.`name`, `u`.`owner_id`
+      FROM `user_tags` AS `u`
+      WHERE `u`.`owner_id` = @__ownerId_0
+      ORDER BY `u`.`created_at`, `u`.`id`
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__login_0='?' (Size = 64)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`created_at`, `u`.`login`, `u`.`lunch_end`, `u`.`lunch_start`, `u`.`name`, `u`.`next_ticket_no`, `u`.`password_hash`, `u`.`sound_volume`
+      FROM `users` AS `u`
+      WHERE `u`.`login` = @__login_0
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@p0='?' (DbType = DateTime), @p1='?' (DbType = DateTime), @p2='?' (DbType = DateTime), @p3='?' (Size = 64), @p4='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO `refresh_tokens` (`created_at`, `expires_at`, `revoked_at`, `token_hash`, `user_id`)
+      VALUES (@p0, @p1, @p2, @p3, @p4);
+      SELECT `id`
+      FROM `refresh_tokens`
+      WHERE ROW_COUNT() = 1 AND `id` = LAST_INSERT_ID();
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`name`
+      FROM `user_tags` AS `u`
+      WHERE `u`.`owner_id` = @__ownerId_0
+      ORDER BY `u`.`created_at`, `u`.`id`
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      UPDATE `users` AS `u`
+      SET `u`.`next_ticket_no` = `u`.`next_ticket_no` + 1
+      WHERE `u`.`id` = @__ownerId_0
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`next_ticket_no`
+      FROM `users` AS `u`
+      WHERE `u`.`id` = @__ownerId_0
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@p0='?' (Size = 4000), @p1='?' (DbType = DateTime), @p2='?' (DbType = Int32), @p3='?' (DbType = DateTime), @p4='?' (Size = 4000), @p5='?' (Size = 64), @p6='?' (Size = 4000), @p7='?' (DbType = Int32), @p8='?' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO `notes` (`cb_state`, `created_at`, `owner_id`, `remind_at`, `status`, `tag`, `text`, `ticket_no`, `updated_at`)
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8);
+      SELECT `id`
+      FROM `notes`
+      WHERE ROW_COUNT() = 1 AND `id` = LAST_INSERT_ID();
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__id_0='?' (DbType = Int32), @__ownerId_1='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE (`n`.`id` = @__id_0) AND (`n`.`owner_id` = @__ownerId_1)
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (26ms) [Parameters=[@p2='?' (DbType = Int32), @p0='?' (Size = 4000), @p1='?' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']
+      SET AUTOCOMMIT = 1;
+      UPDATE `notes` SET `status` = @p0, `updated_at` = @p1
+      WHERE `id` = @p2;
+      SELECT ROW_COUNT();
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`name`
+      FROM `user_tags` AS `u`
+      WHERE `u`.`owner_id` = @__ownerId_0
+      ORDER BY `u`.`created_at`, `u`.`id`
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      UPDATE `users` AS `u`
+      SET `u`.`next_ticket_no` = `u`.`next_ticket_no` + 1
+      WHERE `u`.`id` = @__ownerId_0
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`next_ticket_no`
+      FROM `users` AS `u`
+      WHERE `u`.`id` = @__ownerId_0
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@p0='?' (Size = 4000), @p1='?' (DbType = DateTime), @p2='?' (DbType = Int32), @p3='?' (DbType = DateTime), @p4='?' (Size = 4000), @p5='?' (Size = 64), @p6='?' (Size = 4000), @p7='?' (DbType = Int32), @p8='?' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO `notes` (`cb_state`, `created_at`, `owner_id`, `remind_at`, `status`, `tag`, `text`, `ticket_no`, `updated_at`)
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8);
+      SELECT `id`
+      FROM `notes`
+      WHERE ROW_COUNT() = 1 AND `id` = LAST_INSERT_ID();
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__id_0='?' (DbType = Int32), @__ownerId_1='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE (`n`.`id` = @__id_0) AND (`n`.`owner_id` = @__ownerId_1)
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (21ms) [Parameters=[@p2='?' (DbType = Int32), @p0='?' (Size = 4000), @p1='?' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']
+      SET AUTOCOMMIT = 1;
+      UPDATE `notes` SET `cb_state` = @p0, `updated_at` = @p1
+      WHERE `id` = @p2;
+      SELECT ROW_COUNT();
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`name`
+      FROM `user_tags` AS `u`
+      WHERE `u`.`owner_id` = @__ownerId_0
+      ORDER BY `u`.`created_at`, `u`.`id`
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      UPDATE `users` AS `u`
+      SET `u`.`next_ticket_no` = `u`.`next_ticket_no` + 1
+      WHERE `u`.`id` = @__ownerId_0
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`next_ticket_no`
+      FROM `users` AS `u`
+      WHERE `u`.`id` = @__ownerId_0
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (Size = 4000), @p1='?' (DbType = DateTime), @p2='?' (DbType = Int32), @p3='?' (DbType = DateTime), @p4='?' (Size = 4000), @p5='?' (Size = 64), @p6='?' (Size = 4000), @p7='?' (DbType = Int32), @p8='?' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO `notes` (`cb_state`, `created_at`, `owner_id`, `remind_at`, `status`, `tag`, `text`, `ticket_no`, `updated_at`)
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8);
+      SELECT `id`
+      FROM `notes`
+      WHERE ROW_COUNT() = 1 AND `id` = LAST_INSERT_ID();
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`name`
+      FROM `user_tags` AS `u`
+      WHERE `u`.`owner_id` = @__ownerId_0
+      ORDER BY `u`.`created_at`, `u`.`id`
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      UPDATE `users` AS `u`
+      SET `u`.`next_ticket_no` = `u`.`next_ticket_no` + 1
+      WHERE `u`.`id` = @__ownerId_0
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`next_ticket_no`
+      FROM `users` AS `u`
+      WHERE `u`.`id` = @__ownerId_0
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (Size = 4000), @p1='?' (DbType = DateTime), @p2='?' (DbType = Int32), @p3='?' (DbType = DateTime), @p4='?' (Size = 4000), @p5='?' (Size = 64), @p6='?' (Size = 4000), @p7='?' (DbType = Int32), @p8='?' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO `notes` (`cb_state`, `created_at`, `owner_id`, `remind_at`, `status`, `tag`, `text`, `ticket_no`, `updated_at`)
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8);
+      SELECT `id`
+      FROM `notes`
+      WHERE ROW_COUNT() = 1 AND `id` = LAST_INSERT_ID();
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`name`
+      FROM `user_tags` AS `u`
+      WHERE `u`.`owner_id` = @__ownerId_0
+      ORDER BY `u`.`created_at`, `u`.`id`
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      UPDATE `users` AS `u`
+      SET `u`.`next_ticket_no` = `u`.`next_ticket_no` + 1
+      WHERE `u`.`id` = @__ownerId_0
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`next_ticket_no`
+      FROM `users` AS `u`
+      WHERE `u`.`id` = @__ownerId_0
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (Size = 4000), @p1='?' (DbType = DateTime), @p2='?' (DbType = Int32), @p3='?' (DbType = DateTime), @p4='?' (Size = 4000), @p5='?' (Size = 64), @p6='?' (Size = 4000), @p7='?' (DbType = Int32), @p8='?' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO `notes` (`cb_state`, `created_at`, `owner_id`, `remind_at`, `status`, `tag`, `text`, `ticket_no`, `updated_at`)
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8);
+      SELECT `id`
+      FROM `notes`
+      WHERE ROW_COUNT() = 1 AND `id` = LAST_INSERT_ID();
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (35ms) [Parameters=[@__nowUtc_1='?' (DbType = DateTime), @__hash_0='?' (Size = 64)], CommandType='Text', CommandTimeout='30']
+      UPDATE `refresh_tokens` AS `r`
+      SET `r`.`revoked_at` = @__nowUtc_1
+      WHERE (`r`.`token_hash` = @__hash_0) AND `r`.`revoked_at` IS NULL
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__login_0='?' (Size = 64)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`created_at`, `u`.`login`, `u`.`lunch_end`, `u`.`lunch_start`, `u`.`name`, `u`.`next_ticket_no`, `u`.`password_hash`, `u`.`sound_volume`
+      FROM `users` AS `u`
+      WHERE `u`.`login` = @__login_0
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (DbType = DateTime), @p1='?' (DbType = DateTime), @p2='?' (DbType = DateTime), @p3='?' (Size = 64), @p4='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO `refresh_tokens` (`created_at`, `expires_at`, `revoked_at`, `token_hash`, `user_id`)
+      VALUES (@p0, @p1, @p2, @p3, @p4);
+      SELECT `id`
+      FROM `refresh_tokens`
+      WHERE ROW_COUNT() = 1 AND `id` = LAST_INSERT_ID();
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`color`, `u`.`created_at`, `u`.`name`, `u`.`owner_id`
+      FROM `user_tags` AS `u`
+      WHERE `u`.`owner_id` = @__ownerId_0
+      ORDER BY `u`.`created_at`, `u`.`id`
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`created_at`, `u`.`login`, `u`.`lunch_end`, `u`.`lunch_start`, `u`.`name`, `u`.`next_ticket_no`, `u`.`password_hash`, `u`.`sound_volume`
+      FROM `users` AS `u`
+      WHERE `u`.`id` = @__ownerId_0
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`lunch_start` AS `LunchStart`, `u`.`lunch_end` AS `LunchEnd`
+      FROM `users` AS `u`
+      WHERE `u`.`id` = @__ownerId_0
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`color`, `u`.`created_at`, `u`.`name`, `u`.`owner_id`
+      FROM `user_tags` AS `u`
+      WHERE `u`.`owner_id` = @__ownerId_0
+      ORDER BY `u`.`created_at`, `u`.`id`
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32), @__needle_1_contains='?' (Size = 4000), @__needle_1_contains_1='?' (Size = 4000)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE (`n`.`owner_id` = @__ownerId_0) AND ((CAST(`n`.`ticket_no` AS char) LIKE @__needle_1_contains) OR (LOWER(`n`.`text`) LIKE @__needle_1_contains_1))
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`color`, `u`.`created_at`, `u`.`name`, `u`.`owner_id`
+      FROM `user_tags` AS `u`
+      WHERE `u`.`owner_id` = @__ownerId_0
+      ORDER BY `u`.`created_at`, `u`.`id`
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`color`, `u`.`created_at`, `u`.`name`, `u`.`owner_id`
+      FROM `user_tags` AS `u`
+      WHERE `u`.`owner_id` = @__ownerId_0
+      ORDER BY `u`.`created_at`, `u`.`id`
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE (`n`.`owner_id` = @__ownerId_0) AND (`n`.`status` = 'open')
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`color`, `u`.`created_at`, `u`.`name`, `u`.`owner_id`
+      FROM `user_tags` AS `u`
+      WHERE `u`.`owner_id` = @__ownerId_0
+      ORDER BY `u`.`created_at`, `u`.`id`
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32), @__tag_1='?' (Size = 64)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE ((`n`.`owner_id` = @__ownerId_0) AND (`n`.`status` = 'open')) AND (`n`.`tag` = @__tag_1)
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`color`, `u`.`created_at`, `u`.`name`, `u`.`owner_id`
+      FROM `user_tags` AS `u`
+      WHERE `u`.`owner_id` = @__ownerId_0
+      ORDER BY `u`.`created_at`, `u`.`id`
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32), @__tag_1='?' (Size = 64)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE (`n`.`owner_id` = @__ownerId_0) AND (`n`.`tag` = @__tag_1)
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`color`, `u`.`created_at`, `u`.`name`, `u`.`owner_id`
+      FROM `user_tags` AS `u`
+      WHERE `u`.`owner_id` = @__ownerId_0
+      ORDER BY `u`.`created_at`, `u`.`id`
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32), @__tag_1='?' (Size = 64)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE ((`n`.`owner_id` = @__ownerId_0) AND (`n`.`status` = 'open')) AND (`n`.`tag` = @__tag_1)
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE (`n`.`owner_id` = @__ownerId_0) AND (`n`.`status` = 'open')
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`color`, `u`.`created_at`, `u`.`name`, `u`.`owner_id`
+      FROM `user_tags` AS `u`
+      WHERE `u`.`owner_id` = @__ownerId_0
+      ORDER BY `u`.`created_at`, `u`.`id`
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`color`, `u`.`created_at`, `u`.`name`, `u`.`owner_id`
+      FROM `user_tags` AS `u`
+      WHERE `u`.`owner_id` = @__ownerId_0
+      ORDER BY `u`.`created_at`, `u`.`id`
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`color`, `u`.`created_at`, `u`.`name`, `u`.`owner_id`
+      FROM `user_tags` AS `u`
+      WHERE `u`.`owner_id` = @__ownerId_0
+      ORDER BY `u`.`created_at`, `u`.`id`
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`color`, `u`.`created_at`, `u`.`name`, `u`.`owner_id`
+      FROM `user_tags` AS `u`
+      WHERE `u`.`owner_id` = @__ownerId_0
+      ORDER BY `u`.`created_at`, `u`.`id`
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32), @__lowerLabel_1='?' (Size = 32)], CommandType='Text', CommandTimeout='30']
+      SELECT EXISTS (
+          SELECT 1
+          FROM `user_tags` AS `u`
+          WHERE (`u`.`owner_id` = @__ownerId_0) AND (LOWER(`u`.`name`) = @__lowerLabel_1))
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM `user_tags` AS `u`
+      WHERE `u`.`owner_id` = @__ownerId_0
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@p0='?' (Size = 7) (DbType = StringFixedLength), @p1='?' (DbType = DateTime), @p2='?' (Size = 32), @p3='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO `user_tags` (`color`, `created_at`, `name`, `owner_id`)
+      VALUES (@p0, @p1, @p2, @p3);
+      SELECT `id`
+      FROM `user_tags`
+      WHERE ROW_COUNT() = 1 AND `id` = LAST_INSERT_ID();
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`name`
+      FROM `user_tags` AS `u`
+      WHERE `u`.`owner_id` = @__ownerId_0
+      ORDER BY `u`.`created_at`, `u`.`id`
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      UPDATE `users` AS `u`
+      SET `u`.`next_ticket_no` = `u`.`next_ticket_no` + 1
+      WHERE `u`.`id` = @__ownerId_0
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`next_ticket_no`
+      FROM `users` AS `u`
+      WHERE `u`.`id` = @__ownerId_0
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (Size = 4000), @p1='?' (DbType = DateTime), @p2='?' (DbType = Int32), @p3='?' (DbType = DateTime), @p4='?' (Size = 4000), @p5='?' (Size = 64), @p6='?' (Size = 4000), @p7='?' (DbType = Int32), @p8='?' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO `notes` (`cb_state`, `created_at`, `owner_id`, `remind_at`, `status`, `tag`, `text`, `ticket_no`, `updated_at`)
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8);
+      SELECT `id`
+      FROM `notes`
+      WHERE ROW_COUNT() = 1 AND `id` = LAST_INSERT_ID();
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`color`, `u`.`created_at`, `u`.`name`, `u`.`owner_id`
+      FROM `user_tags` AS `u`
+      WHERE `u`.`owner_id` = @__ownerId_0
+      ORDER BY `u`.`created_at`, `u`.`id`
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`lunch_start` AS `LunchStart`, `u`.`lunch_end` AS `LunchEnd`
+      FROM `users` AS `u`
+      WHERE `u`.`id` = @__ownerId_0
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`created_at`, `u`.`login`, `u`.`lunch_end`, `u`.`lunch_start`, `u`.`name`, `u`.`next_ticket_no`, `u`.`password_hash`, `u`.`sound_volume`
+      FROM `users` AS `u`
+      WHERE `u`.`id` = @__ownerId_0
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`created_at`, `u`.`login`, `u`.`lunch_end`, `u`.`lunch_start`, `u`.`name`, `u`.`next_ticket_no`, `u`.`password_hash`, `u`.`sound_volume`
+      FROM `users` AS `u`
+      WHERE `u`.`id` = @__ownerId_0
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`created_at`, `u`.`login`, `u`.`lunch_end`, `u`.`lunch_start`, `u`.`name`, `u`.`next_ticket_no`, `u`.`password_hash`, `u`.`sound_volume`
+      FROM `users` AS `u`
+      WHERE `u`.`id` = @__ownerId_0
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`lunch_start` AS `LunchStart`, `u`.`lunch_end` AS `LunchEnd`
+      FROM `users` AS `u`
+      WHERE `u`.`id` = @__ownerId_0
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`created_at`, `u`.`login`, `u`.`lunch_end`, `u`.`lunch_start`, `u`.`name`, `u`.`next_ticket_no`, `u`.`password_hash`, `u`.`sound_volume`
+      FROM `users` AS `u`
+      WHERE `u`.`id` = @__ownerId_0
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`created_at`, `u`.`login`, `u`.`lunch_end`, `u`.`lunch_start`, `u`.`name`, `u`.`next_ticket_no`, `u`.`password_hash`, `u`.`sound_volume`
+      FROM `users` AS `u`
+      WHERE `u`.`id` = @__ownerId_0
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`created_at`, `u`.`login`, `u`.`lunch_end`, `u`.`lunch_start`, `u`.`name`, `u`.`next_ticket_no`, `u`.`password_hash`, `u`.`sound_volume`
+      FROM `users` AS `u`
+      WHERE `u`.`id` = @__ownerId_0
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`created_at`, `u`.`login`, `u`.`lunch_end`, `u`.`lunch_start`, `u`.`name`, `u`.`next_ticket_no`, `u`.`password_hash`, `u`.`sound_volume`
+      FROM `users` AS `u`
+      WHERE `u`.`id` = @__ownerId_0
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`lunch_start` AS `LunchStart`, `u`.`lunch_end` AS `LunchEnd`
+      FROM `users` AS `u`
+      WHERE `u`.`id` = @__ownerId_0
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`created_at`, `u`.`login`, `u`.`lunch_end`, `u`.`lunch_start`, `u`.`name`, `u`.`next_ticket_no`, `u`.`password_hash`, `u`.`sound_volume`
+      FROM `users` AS `u`
+      WHERE `u`.`id` = @__ownerId_0
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`lunch_start` AS `LunchStart`, `u`.`lunch_end` AS `LunchEnd`
+      FROM `users` AS `u`
+      WHERE `u`.`id` = @__ownerId_0
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`color`, `u`.`created_at`, `u`.`name`, `u`.`owner_id`
+      FROM `user_tags` AS `u`
+      WHERE `u`.`owner_id` = @__ownerId_0
+      ORDER BY `u`.`created_at`, `u`.`id`
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__login_0='?' (Size = 64)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`created_at`, `u`.`login`, `u`.`lunch_end`, `u`.`lunch_start`, `u`.`name`, `u`.`next_ticket_no`, `u`.`password_hash`, `u`.`sound_volume`
+      FROM `users` AS `u`
+      WHERE `u`.`login` = @__login_0
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@p0='?' (DbType = DateTime), @p1='?' (DbType = DateTime), @p2='?' (DbType = DateTime), @p3='?' (Size = 64), @p4='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO `refresh_tokens` (`created_at`, `expires_at`, `revoked_at`, `token_hash`, `user_id`)
+      VALUES (@p0, @p1, @p2, @p3, @p4);
+      SELECT `id`
+      FROM `refresh_tokens`
+      WHERE ROW_COUNT() = 1 AND `id` = LAST_INSERT_ID();
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`name`
+      FROM `user_tags` AS `u`
+      WHERE `u`.`owner_id` = @__ownerId_0
+      ORDER BY `u`.`created_at`, `u`.`id`
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      UPDATE `users` AS `u`
+      SET `u`.`next_ticket_no` = `u`.`next_ticket_no` + 1
+      WHERE `u`.`id` = @__ownerId_0
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`next_ticket_no`
+      FROM `users` AS `u`
+      WHERE `u`.`id` = @__ownerId_0
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (Size = 4000), @p1='?' (DbType = DateTime), @p2='?' (DbType = Int32), @p3='?' (DbType = DateTime), @p4='?' (Size = 4000), @p5='?' (Size = 64), @p6='?' (Size = 4000), @p7='?' (DbType = Int32), @p8='?' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO `notes` (`cb_state`, `created_at`, `owner_id`, `remind_at`, `status`, `tag`, `text`, `ticket_no`, `updated_at`)
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8);
+      SELECT `id`
+      FROM `notes`
+      WHERE ROW_COUNT() = 1 AND `id` = LAST_INSERT_ID();
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE (`n`.`owner_id` = @__ownerId_0) AND (`n`.`status` = 'open')
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`color`, `u`.`created_at`, `u`.`name`, `u`.`owner_id`
+      FROM `user_tags` AS `u`
+      WHERE `u`.`owner_id` = @__ownerId_0
+      ORDER BY `u`.`created_at`, `u`.`id`
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`color`, `u`.`created_at`, `u`.`name`, `u`.`owner_id`
+      FROM `user_tags` AS `u`
+      WHERE `u`.`owner_id` = @__ownerId_0
+      ORDER BY `u`.`created_at`, `u`.`id`
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__id_0='?' (DbType = Int32), @__ownerId_1='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE (`n`.`id` = @__id_0) AND (`n`.`owner_id` = @__ownerId_1)
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (34ms) [Parameters=[@p2='?' (DbType = Int32), @p0='?' (Size = 4000), @p1='?' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']
+      SET AUTOCOMMIT = 1;
+      UPDATE `notes` SET `cb_state` = @p0, `updated_at` = @p1
+      WHERE `id` = @p2;
+      SELECT ROW_COUNT();
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`color`, `u`.`created_at`, `u`.`name`, `u`.`owner_id`
+      FROM `user_tags` AS `u`
+      WHERE `u`.`owner_id` = @__ownerId_0
+      ORDER BY `u`.`created_at`, `u`.`id`
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__login_0='?' (Size = 64)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`created_at`, `u`.`login`, `u`.`lunch_end`, `u`.`lunch_start`, `u`.`name`, `u`.`next_ticket_no`, `u`.`password_hash`, `u`.`sound_volume`
+      FROM `users` AS `u`
+      WHERE `u`.`login` = @__login_0
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (DbType = DateTime), @p1='?' (DbType = DateTime), @p2='?' (DbType = DateTime), @p3='?' (Size = 64), @p4='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO `refresh_tokens` (`created_at`, `expires_at`, `revoked_at`, `token_hash`, `user_id`)
+      VALUES (@p0, @p1, @p2, @p3, @p4);
+      SELECT `id`
+      FROM `refresh_tokens`
+      WHERE ROW_COUNT() = 1 AND `id` = LAST_INSERT_ID();
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`name`
+      FROM `user_tags` AS `u`
+      WHERE `u`.`owner_id` = @__ownerId_0
+      ORDER BY `u`.`created_at`, `u`.`id`
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      UPDATE `users` AS `u`
+      SET `u`.`next_ticket_no` = `u`.`next_ticket_no` + 1
+      WHERE `u`.`id` = @__ownerId_0
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`next_ticket_no`
+      FROM `users` AS `u`
+      WHERE `u`.`id` = @__ownerId_0
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (Size = 4000), @p1='?' (DbType = DateTime), @p2='?' (DbType = Int32), @p3='?' (DbType = DateTime), @p4='?' (Size = 4000), @p5='?' (Size = 64), @p6='?' (Size = 4000), @p7='?' (DbType = Int32), @p8='?' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO `notes` (`cb_state`, `created_at`, `owner_id`, `remind_at`, `status`, `tag`, `text`, `ticket_no`, `updated_at`)
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8);
+      SELECT `id`
+      FROM `notes`
+      WHERE ROW_COUNT() = 1 AND `id` = LAST_INSERT_ID();
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`color`, `u`.`created_at`, `u`.`name`, `u`.`owner_id`
+      FROM `user_tags` AS `u`
+      WHERE `u`.`owner_id` = @__ownerId_0
+      ORDER BY `u`.`created_at`, `u`.`id`
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE (`n`.`owner_id` = @__ownerId_0) AND (`n`.`status` = 'open')
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`color`, `u`.`created_at`, `u`.`name`, `u`.`owner_id`
+      FROM `user_tags` AS `u`
+      WHERE `u`.`owner_id` = @__ownerId_0
+      ORDER BY `u`.`created_at`, `u`.`id`
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__id_0='?' (DbType = Int32), @__ownerId_1='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE (`n`.`id` = @__id_0) AND (`n`.`owner_id` = @__ownerId_1)
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (40ms) [Parameters=[@p2='?' (DbType = Int32), @p0='?' (DbType = DateTime), @p1='?' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']
+      SET AUTOCOMMIT = 1;
+      UPDATE `notes` SET `remind_at` = @p0, `updated_at` = @p1
+      WHERE `id` = @p2;
+      SELECT ROW_COUNT();
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`color`, `u`.`created_at`, `u`.`name`, `u`.`owner_id`
+      FROM `user_tags` AS `u`
+      WHERE `u`.`owner_id` = @__ownerId_0
+      ORDER BY `u`.`created_at`, `u`.`id`
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__login_0='?' (Size = 64)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`created_at`, `u`.`login`, `u`.`lunch_end`, `u`.`lunch_start`, `u`.`name`, `u`.`next_ticket_no`, `u`.`password_hash`, `u`.`sound_volume`
+      FROM `users` AS `u`
+      WHERE `u`.`login` = @__login_0
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@p0='?' (DbType = DateTime), @p1='?' (DbType = DateTime), @p2='?' (DbType = DateTime), @p3='?' (Size = 64), @p4='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO `refresh_tokens` (`created_at`, `expires_at`, `revoked_at`, `token_hash`, `user_id`)
+      VALUES (@p0, @p1, @p2, @p3, @p4);
+      SELECT `id`
+      FROM `refresh_tokens`
+      WHERE ROW_COUNT() = 1 AND `id` = LAST_INSERT_ID();
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`name`
+      FROM `user_tags` AS `u`
+      WHERE `u`.`owner_id` = @__ownerId_0
+      ORDER BY `u`.`created_at`, `u`.`id`
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      UPDATE `users` AS `u`
+      SET `u`.`next_ticket_no` = `u`.`next_ticket_no` + 1
+      WHERE `u`.`id` = @__ownerId_0
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`next_ticket_no`
+      FROM `users` AS `u`
+      WHERE `u`.`id` = @__ownerId_0
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (Size = 4000), @p1='?' (DbType = DateTime), @p2='?' (DbType = Int32), @p3='?' (DbType = DateTime), @p4='?' (Size = 4000), @p5='?' (Size = 64), @p6='?' (Size = 4000), @p7='?' (DbType = Int32), @p8='?' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO `notes` (`cb_state`, `created_at`, `owner_id`, `remind_at`, `status`, `tag`, `text`, `ticket_no`, `updated_at`)
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8);
+      SELECT `id`
+      FROM `notes`
+      WHERE ROW_COUNT() = 1 AND `id` = LAST_INSERT_ID();
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`color`, `u`.`created_at`, `u`.`name`, `u`.`owner_id`
+      FROM `user_tags` AS `u`
+      WHERE `u`.`owner_id` = @__ownerId_0
+      ORDER BY `u`.`created_at`, `u`.`id`
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE (`n`.`owner_id` = @__ownerId_0) AND (`n`.`status` = 'open')
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`color`, `u`.`created_at`, `u`.`name`, `u`.`owner_id`
+      FROM `user_tags` AS `u`
+      WHERE `u`.`owner_id` = @__ownerId_0
+      ORDER BY `u`.`created_at`, `u`.`id`
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__id_0='?' (DbType = Int32), @__ownerId_1='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE (`n`.`id` = @__id_0) AND (`n`.`owner_id` = @__ownerId_1)
+      LIMIT 2
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (39ms) [Parameters=[@p2='?' (DbType = Int32), @p0='?' (Size = 4000), @p1='?' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']
+      SET AUTOCOMMIT = 1;
+      UPDATE `notes` SET `cb_state` = @p0, `updated_at` = @p1
+      WHERE `id` = @p2;
+      SELECT ROW_COUNT();
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `u`.`id`, `u`.`color`, `u`.`created_at`, `u`.`name`, `u`.`owner_id`
+      FROM `user_tags` AS `u`
+      WHERE `u`.`owner_id` = @__ownerId_0
+      ORDER BY `u`.`created_at`, `u`.`id`
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@__ownerId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT `n`.`id`, `n`.`cb_state`, `n`.`created_at`, `n`.`owner_id`, `n`.`remind_at`, `n`.`status`, `n`.`tag`, `n`.`text`, `n`.`ticket_no`, `n`.`updated_at`
+      FROM `notes` AS `n`
+      WHERE `n`.`owner_id` = @__ownerId_0
+      ORDER BY `n`.`created_at` DESC, `n`.`id` DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (39ms) [Parameters=[@__nowUtc_1='?' (DbType = DateTime), @__hash_0='?' (Size = 64)], CommandType='Text', CommandTimeout='30']
+      UPDATE `refresh_tokens` AS `r`
+      SET `r`.`revoked_at` = @__nowUtc_1
+      WHERE (`r`.`token_hash` = @__hash_0) AND `r`.`revoked_at` IS NULL

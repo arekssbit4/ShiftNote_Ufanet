@@ -1,0 +1,463 @@
+@inject IShiftNoteApi Api
+@inject IJSRuntime JS
+@implements IDisposable
+
+<div class="modal-backdrop">
+    <div id="@ModalFocus.NoteFormModalId" class="modal note-form" role="dialog" aria-modal="true" aria-labelledby="note-form-title" tabindex="-1" @onkeydown="OnKeyDown">
+        <div class="modal-head">
+            <h2 id="note-form-title">@(Existing is null ? "Новая заметка" : NoteFormat.TicketLabel(Existing.TicketNo))</h2>
+            <button type="button" class="icon-close" aria-label="Закрыть форму" @onclick="CancelAsync" disabled="@_saving">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </div>
+
+        @if (_error is not null)
+        {
+            <div class="alert error" role="alert">@_error</div>
+        }
+
+        <form class="form-grid" @onsubmit="SaveAsync" @onsubmit:preventDefault novalidate>
+            @if (Existing is null)
+            {
+                <div class="field field-wide">
+                    <label for="nf-ticket-auto">№ заявки</label>
+                    <input id="nf-ticket-auto" class="ticket-auto" type="text" value="Присваивается автоматически" readonly disabled />
+                    <span class="field-hint">№ заявки присваивается автоматически: 1, 2, 3…</span>
+                </div>
+            }
+            else
+            {
+                <div class="field field-wide">
+                    <label for="nf-ticket">№ заявки</label>
+                    <input id="nf-ticket" class="ticket-auto" type="text" value="@NoteFormat.TicketLabel(Existing.TicketNo)" readonly />
+                </div>
+            }
+
+            <div class="field field-wide @(_tagError is not null || _tagsError is not null ? "has-error" : string.Empty)">
+                <label for="nf-tag">Тег</label>
+                <div class="tag-row">
+                    <span class="tag-select">
+                        <span class="dot" style="background:@NoteFormat.TagColor(_tags, _tag)" aria-hidden="true"></span>
+                        <select id="nf-tag" @bind="_tag" disabled="@(_saving || _tagsLoading)">
+                            @foreach (var tag in TagOptions)
+                            {
+                                <option value="@tag.Key" selected="@NoteFormPolicy.IsTagSelected(tag.Key, _tag)">@TagOptionLabel(tag)</option>
+                            }
+                        </select>
+                    </span>
+                    <button type="button" class="btn btn-outline btn-sm" disabled="@_saving" @onclick="ToggleTagCreator">
+                        @(_tagCreatorOpen ? "Скрыть" : "+ Свой тег")
+                    </button>
+                </div>
+                @if (_tagsLoading)
+                {
+                    <span class="field-hint">Загружаем теги…</span>
+                }
+                @if (_tagsError is not null)
+                {
+                    <span class="field-error" role="alert">@_tagsError</span>
+                }
+                @if (_tagError is not null)
+                {
+                    <span class="field-error" role="alert">@_tagError</span>
+                }
+                @if (_tagCreatorOpen)
+                {
+                    <div class="tag-create @(_tagCreateError is not null ? "has-error" : string.Empty)">
+                        <input id="nf-new-tag" type="text" maxlength="32" autocomplete="off" placeholder="Название своего тега"
+                               @bind="_newTagLabel" @bind:event="oninput" disabled="@(_creatingTag || _saving)" />
+                        <button id="nf-tag-create" type="button" class="btn btn-primary btn-sm"
+                                disabled="@(_creatingTag || _saving || !CanCreateTag)" @onclick="CreateTagAsync">
+                            @(_creatingTag ? "Создаём…" : "Создать")
+                        </button>
+                    </div>
+                    @if (_tagCreateError is not null)
+                    {
+                        <span class="field-error" role="alert">@_tagCreateError</span>
+                    }
+                }
+            </div>
+
+            <div class="field field-wide @(_textError is not null ? "has-error" : string.Empty)">
+                <label for="nf-text">Текст заметки</label>
+                <textarea id="nf-text" rows="4" placeholder="@UiCopy.NoteTextPlaceholder" @bind="_text" @bind:event="oninput" @bind:after="OnTextInput" disabled="@_saving"></textarea>
+                @if (_textError is not null)
+                {
+                    <span class="field-error" role="alert">@_textError</span>
+                }
+            </div>
+
+            <div class="field field-wide reminder-box @(_remindError is not null ? "has-error" : string.Empty)">
+                <label class="switch-row" for="nf-remind">
+                    <input id="nf-remind" type="checkbox" @bind="_remindEnabled" disabled="@_saving" />
+                    <span class="switch" aria-hidden="true"></span>
+                    <span class="switch-label">Перезвонить себе</span>
+                </label>
+
+                @if (_missedWithoutTime && !_remindEnabled)
+                {
+                    <div class="alert error" role="alert">@NoteFormPolicy.LegacyMissedWarning</div>
+                }
+
+                @if (_remindEnabled)
+                {
+                    <div class="quick-row" role="group" aria-label="Быстрый выбор времени перезвона">
+                        <button type="button" class="btn btn-outline btn-sm" disabled="@_saving" @onclick="() => QuickSet(5)">+5 мин</button>
+                        <button type="button" class="btn btn-outline btn-sm" disabled="@_saving" @onclick="() => QuickSet(15)">+15 мин</button>
+                        <button type="button" class="btn btn-outline btn-sm" disabled="@_saving" @onclick="() => QuickSet(30)">+30 мин</button>
+                        <button type="button" class="btn btn-outline btn-sm" disabled="@_saving" @onclick="() => QuickSet(60)">+60 мин</button>
+                    </div>
+
+                    <div class="remind-pick">
+                        <label for="nf-remind-at">Или конкретные дата и время</label>
+                        <span class="input-wrap">
+                            <input id="nf-remind-at" type="datetime-local" step="60" value="@RemindInputValue"
+                                   disabled="@_saving" @onchange="OnRemindAtChanged" />
+                            <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
+                        </span>
+                    </div>
+
+                    @if (_remindError is not null)
+                    {
+                        <span class="field-error" role="alert">@_remindError</span>
+                    }
+                    else if (_remindLocal is { } local)
+                    {
+                        var utc = NoteFormat.LocalToUtc(local);
+                        <span class="remind-preview">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                            Напомнить: @NoteFormat.FormatLocal(utc) · @NoteFormat.FormatRelative(utc, DateTimeOffset.UtcNow)
+                        </span>
+                    }
+
+                    @if (LunchConflict is { } conflictLunch && _remindLocal is { } conflictLocal)
+                    {
+                        <div class="alert warn" role="status">
+                            @if (LunchSchedule.CanMoveRemindPastLunch(conflictLunch, conflictLocal, DateTime.Now))
+                            {
+                                <span>@LunchSchedule.DescribeRemindConflict(conflictLunch)</span>
+                                <button type="button" class="btn btn-outline btn-sm" disabled="@_saving" @onclick="() => MoveRemindPastLunch(conflictLunch)">@LunchSchedule.MoveButtonLabel(conflictLunch)</button>
+                            }
+                            else
+                            {
+                                <span>@LunchSchedule.RemindPastLunchMessage</span>
+                            }
+                        </div>
+                    }
+                }
+            </div>
+
+            <div class="modal-actions field-wide">
+                <button type="button" class="btn btn-outline" disabled="@_saving" @onclick="CancelAsync">Отмена</button>
+                <button type="submit" class="btn btn-primary" disabled="@(_saving || _tagsLoading)">@SaveLabel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@code {
+    [Parameter] public NoteDto? Existing { get; set; }
+    [Parameter] public LunchWindow? Lunch { get; set; }
+    [Parameter] public EventCallback<NoteDto> OnSaved { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private readonly CancellationTokenSource _cts = new();
+    private volatile bool _disposed;
+
+    private List<TagDto> _tags = new();
+    private bool _tagsLoading;
+    private string? _tagsError;
+
+    private string _text = string.Empty;
+    private string _tag = string.Empty;
+    private bool _remindEnabled;
+    private DateTime? _remindLocal;
+    private bool _missedWithoutTime;
+
+    private bool _tagCreatorOpen;
+    private string _newTagLabel = string.Empty;
+    private bool _creatingTag;
+    private string? _tagCreateError;
+
+    private bool _saving;
+    private string? _error;
+    private string? _tagError;
+    private string? _textError;
+    private string? _remindError;
+
+    private string SaveLabel => _saving ? "Сохраняем…" : Existing is null ? "Создать" : "Сохранить";
+
+    /// <summary>Обед, на который попадает выбранное время перезвона; null — конфликта нет.</summary>
+    private LunchWindow? LunchConflict =>
+        _remindEnabled && _remindLocal is { } local && Lunch is { } lunch && lunch.Contains(local) ? lunch : null;
+
+    private string RemindInputValue =>
+        _remindLocal is { } local ? NoteFormat.FormatDateTimeInput(local) : string.Empty;
+
+    private bool CanCreateTag => !_creatingTag && !string.IsNullOrWhiteSpace(_newTagLabel);
+
+    private IReadOnlyList<TagDto> TagOptions
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(_tag) || _tags.Any(t => string.Equals(t.Key, _tag, StringComparison.Ordinal)))
+                return _tags;
+
+            var list = new List<TagDto>(_tags.Count + 1)
+            {
+                new(_tag, _tag, NoteFormat.FallbackTagColor, false),
+            };
+            list.AddRange(_tags);
+            return list;
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var note = Existing;
+        if (note is not null)
+        {
+            _text = note.Text;
+            _tag = note.Tag ?? string.Empty;
+
+            // pending и missed с сохранённым временем: предзаполняем включённым, чтобы сохранение текста
+            // отправляло то же время и сервер сохранял отметку о перезвоне (P2-2).
+            _missedWithoutTime = NoteFormPolicy.IsMissedWithoutTime(note);
+            if (NoteFormPolicy.InitialRemindLocal(note) is { } due)
+            {
+                _remindEnabled = true;
+                _remindLocal = due;
+            }
+        }
+
+        await LoadTagsAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await ModalFocus.TrapAsync(JS, ModalFocus.NoteFormModalId);
+    }
+
+    private static string TagOptionLabel(TagDto tag) =>
+        string.IsNullOrWhiteSpace(tag.Label) ? tag.Key : tag.Label;
+
+    private async Task LoadTagsAsync()
+    {
+        _tagsLoading = true;
+        _tagsError = null;
+        try
+        {
+            var tags = await Api.GetTagsAsync(_cts.Token);
+            if (_disposed) return;
+
+            _tags = tags?.Where(t => t is not null && !string.IsNullOrWhiteSpace(t.Key)).ToList() ?? new List<TagDto>();
+            EnsureSelectedTag();
+        }
+        catch (OperationCanceledException) when (_disposed || _cts.IsCancellationRequested) { }
+        catch (ObjectDisposedException) { }
+        catch (Exception ex)
+        {
+            if (_disposed) return;
+            _tagsError = NoteFormat.DescribeError(ex, "Не удалось загрузить теги.");
+        }
+        finally
+        {
+            if (!_disposed) _tagsLoading = false;
+        }
+    }
+
+    private void EnsureSelectedTag()
+    {
+        if (!string.IsNullOrWhiteSpace(_tag)) return;
+
+        var fallback = _tags.FirstOrDefault(t => string.Equals(t.Key, NoteFormat.FallbackTagKey, StringComparison.OrdinalIgnoreCase))
+            ?? _tags.FirstOrDefault();
+        _tag = fallback?.Key ?? string.Empty;
+    }
+
+    private void ToggleTagCreator()
+    {
+        if (_saving) return;
+        _tagCreatorOpen = !_tagCreatorOpen;
+        _tagCreateError = null;
+    }
+
+    private async Task CreateTagAsync()
+    {
+        if (!CanCreateTag || _saving || _disposed) return;
+
+        _tagCreateError = null;
+        var label = _newTagLabel.Trim();
+        if (label.Length == 0)
+        {
+            _tagCreateError = "Введите название тега.";
+            return;
+        }
+        if (label.Length > 32)
+        {
+            _tagCreateError = "Название тега — не длиннее 32 символов.";
+            return;
+        }
+
+        _creatingTag = true;
+        try
+        {
+            var created = await Api.CreateTagAsync(new TagCreateRequest(label, null), _cts.Token);
+            if (_disposed) return;
+
+            if (created is not null && !string.IsNullOrWhiteSpace(created.Key))
+            {
+                _tags.RemoveAll(t => string.Equals(t.Key, created.Key, StringComparison.Ordinal));
+                _tags.Add(created);
+                _tag = created.Key;
+                _tagError = null;
+            }
+            _newTagLabel = string.Empty;
+            _tagCreatorOpen = false;
+            _tagsError = null;
+        }
+        catch (OperationCanceledException) when (_disposed || _cts.IsCancellationRequested) { }
+        catch (ObjectDisposedException) { }
+        catch (Exception ex)
+        {
+            if (_disposed) return;
+            _tagCreateError = ApiProblem.DescribeTagCreateError(ex);
+        }
+        finally
+        {
+            if (!_disposed) _creatingTag = false;
+        }
+    }
+
+    private void QuickSet(int minutes)
+    {
+        var target = DateTime.Now.AddMinutes(minutes);
+        _remindEnabled = true;
+        _remindLocal = new DateTime(target.Year, target.Month, target.Day, target.Hour, target.Minute, 0, DateTimeKind.Unspecified);
+        _remindError = null;
+    }
+
+    private void MoveRemindPastLunch(LunchWindow lunch)
+    {
+        if (_disposed || _remindLocal is not { } local) return;
+        // Просроченный перезвон не переносим на конец уже прошедшего обеда: получилось бы время в прошлом.
+        if (!LunchSchedule.CanMoveRemindPastLunch(lunch, local, DateTime.Now)) return;
+        _remindLocal = lunch.MoveToEnd(local);
+        _remindError = null;
+    }
+
+    private void OnTextInput()
+    {
+        // Подсказка «Добавьте текст заметки.» гаснет, как только текст появился.
+        _textError = NoteFormPolicy.ClearTextErrorOnInput(_textError, _text);
+    }
+
+    private void OnRemindAtChanged(ChangeEventArgs e)
+    {
+        var raw = e.Value?.ToString();
+        _remindError = null;
+        if (string.IsNullOrWhiteSpace(raw))
+        {
+            _remindLocal = null;
+            return;
+        }
+
+        if (DateTime.TryParseExact(raw, new[] { "yyyy-MM-ddTHH:mm", "yyyy-MM-ddTHH:mm:ss" }, CultureInfo.InvariantCulture, DateTimeStyles.None, out var exact))
+        {
+            _remindLocal = exact;
+            return;
+        }
+
+        if (DateTime.TryParse(raw, CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed))
+        {
+            _remindLocal = DateTime.SpecifyKind(parsed, DateTimeKind.Unspecified);
+            return;
+        }
+
+        _remindLocal = null;
+        _remindError = "Не удалось разобрать дату и время.";
+    }
+
+    private bool Validate()
+    {
+        _tagError = null;
+        _textError = null;
+        _remindError = null;
+        var ok = true;
+
+        var tag = _tag.Trim();
+        if (tag.Length == 0)
+        {
+            _tagError = "Выберите тег или создайте свой.";
+            ok = false;
+        }
+        else if (tag.Length > 64)
+        {
+            _tagError = "Слишком длинный ключ тега.";
+            ok = false;
+        }
+
+        if (string.IsNullOrWhiteSpace(_text))
+        {
+            _textError = "Добавьте текст заметки.";
+            ok = false;
+        }
+
+        if (_remindEnabled && _remindLocal is null)
+        {
+            _remindError = "Выберите время перезвона или нажмите быструю кнопку.";
+            ok = false;
+        }
+
+        return ok;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_saving || _disposed) return;
+        _error = null;
+        if (!Validate()) return;
+
+        var request = NoteFormPolicy.BuildWriteRequest(_text, _tag, _remindEnabled, _remindLocal);
+
+        _saving = true;
+        try
+        {
+            var saved = await Api.SaveNoteAsync(Existing?.Id, request, _cts.Token);
+            if (_disposed) return;
+            await OnSaved.InvokeAsync(saved);
+        }
+        catch (OperationCanceledException) when (_disposed || _cts.IsCancellationRequested) { }
+        catch (ObjectDisposedException) { }
+        catch (Exception ex)
+        {
+            if (_disposed) return;
+            _error = NoteFormat.DescribeError(ex, "Не удалось сохранить заметку.");
+        }
+        finally
+        {
+            if (!_disposed) _saving = false;
+        }
+    }
+
+    private async Task CancelAsync()
+    {
+        if (_saving || _disposed) return;
+        await OnCancel.InvokeAsync();
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape" && !_saving && !_disposed) await OnCancel.InvokeAsync();
+    }
+
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        _ = ModalFocus.ReleaseAsync(JS, ModalFocus.NoteFormModalId);
+        try { _cts.Cancel(); } catch (ObjectDisposedException) { }
+        _cts.Dispose();
+    }
+}
